@@ -43,6 +43,7 @@ export const BUNDLED_TENANTS: Record<string, () => Promise<{ default: unknown }>
   "onlinetours": () => import("../../tenants/onlinetours.json"),
   "ndflka": () => import("../../tenants/ndflka.json"),
   "autoteka": () => import("../../tenants/autoteka.json"),
+  "forma": () => import("../../tenants/forma.json"),
 };
 
 export const DEFAULT_TENANT_SLUG = "flowwow-like";

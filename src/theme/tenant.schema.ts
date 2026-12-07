@@ -332,6 +332,7 @@ export const tenantSchema = z.object({
      */
     "order_tracker",
     "warranty_checkout",
+    "forma_checkout",
   ]),
 
   // Нативной оболочки (статус-бар, home indicator) в контракте больше нет:

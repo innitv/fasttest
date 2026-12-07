@@ -1,0 +1,156 @@
+{
+  "tenant_id": "forma",
+  "display_name": "FORMA",
+  "archetype": "forma_checkout",
+  "header": {
+    "style": "back_title",
+    "back_label": null
+  },
+  "brand": {
+    "primary": "#121212",
+    "on_primary": "#FFFFFF",
+    "accent": "#16A34A",
+    "secondary": {
+      "fill": "#EFEFF2",
+      "text": "#121212",
+      "border": "#E5E5EA"
+    },
+    "logo": {
+      "kind": "slot",
+      "text": "FORMA",
+      "slot_ratio": "96x24"
+    }
+  },
+  "surface": {
+    "background": "#F5F5F5",
+    "card": "#FFFFFF",
+    "form": "#EFEFF2",
+    "border": "#EFEFF2",
+    "divider": "#EFEFF2",
+    "text_primary": "#121212",
+    "text_secondary": "#6E6E73",
+    "text_muted": "#8E8E93",
+    "danger": "#DC2626",
+    "field_error": "#DC2626",
+    "positive": "#16A34A",
+    "track": "#8E8E93",
+    "link": "#121212",
+    "notice": {
+      "fill": "#FFF4E5",
+      "marker": "#D97706"
+    }
+  },
+  "elevation": {
+    "model": "flat_outline",
+    "border_width": 1,
+    "selected_border_width": 2,
+    "shadow": null
+  },
+  "radius": {
+    "card": 18,
+    "control": 25,
+    "field": 14,
+    "chip": 10,
+    "sheet": 28,
+    "allow_inversion": true
+  },
+  "density": {
+    "page_padding": 16,
+    "block_gap": 10,
+    "row_height": 56,
+    "control_height": 50,
+    "method_button_height": 50,
+    "section_gap": 12
+  },
+  "component_width": {
+    "choice_card_pct": 48,
+    "payment_card_pct": 32
+  },
+  "typography": {
+    "family": "grotesk",
+    "body": 14,
+    "h1": 16,
+    "section_title": 16,
+    "caption": 12,
+    "price": 18,
+    "label_weight": 500,
+    "title_weight": 700,
+    "emphasis_weight": 600,
+    "fonts": {
+      "display": null,
+      "body": {
+        "family": "Inter",
+        "src": "/tenants/ndflka/inter-variable.woff2",
+        "weight_range": {
+          "min": 300,
+          "max": 700
+        }
+      }
+    }
+  },
+  "cta": {
+    "placement": "sticky",
+    "label": "Оплатить",
+    "include_amount": true,
+    "requires_selection": true,
+    "font_size": 15,
+    "font_weight": 600
+  },
+  "payment_list": {
+    "layout": "sheet_select",
+    "section_title": "Способ оплаты",
+    "selection": "row_press",
+    "methods": [
+      {
+        "id": "sbp",
+        "label": "СБП",
+        "caption": "Быстрый перевод через приложение банка",
+        "logo": "slot",
+        "logo_src": "/cjm/sbp.svg"
+      },
+      {
+        "id": "ozon",
+        "label": "Ozon Банк",
+        "caption": "По номеру телефона · без ввода карты",
+        "logo": "slot",
+        "logo_src": "/cjm/ozon-bank.svg"
+      },
+      {
+        "id": "card",
+        "label": "Картой онлайн",
+        "caption": "Visa, Mastercard, МИР",
+        "logo": "slot",
+        "logo_src": "/cjm/card.svg"
+      }
+    ],
+    "default_selected": "sbp"
+  },
+  "ozon": {
+    "label": "Ozon Банк",
+    "position": 2,
+    "adopts_tenant_theme": true,
+    "handoff": "overlay"
+  },
+  "content": {
+    "title": "Оформление заказа",
+    "totals": {
+      "sum": 1149000,
+      "discount": 200000,
+      "currency": "RUB"
+    },
+    "return_label": "Вернуться к заказу",
+    "paid_title": "Оплата прошла успешно",
+    "payment_purpose": "ООО «ФОРМА» · Заказ #4821",
+    "summary_detail": "Самовывоз · Тверская, 18"
+  },
+  "demo": {
+    "balance": "16 429,59 ₽",
+    "timings": {
+      "push_delay_ms": 600,
+      "splash_ms": 1200,
+      "pay_loading_ms": 900,
+      "dots_cycle_ms": 900
+    }
+  },
+  "a11y_mode": "donor_faithful"
+}

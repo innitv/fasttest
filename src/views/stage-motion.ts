@@ -283,3 +283,163 @@ function enterZ(type: TransitionType): number {
       return 1;
   }
 }
+
+/**
+ * Спеки и варианты переходов для интерактивного CJM-прототипа (`/cjm`, `A3CjmApp`).
+ *
+ * Отделены от `stageVariants` основного демо, потому что в основном демо
+ * экраны подрядчика делят `data-testid` главной кнопки и `exit` для `push-*`
+ * вынужденно мгновенный (`duration: 0`). В `/cjm` такого ограничения нет:
+ * здесь уходящий экран остаётся в DOM на время перехода, поэтому работают
+ * полноценный iOS-параллакс (`push-forward` / `push-back`), модальный подъём
+ * и спуск банка (`sheet-up` / `sheet-down`) и физическая пружина нижних шитов
+ * (`bounce: 0`).
+ */
+export const CJM_SHEET_IN_SPEC: Transition = { type: "spring", duration: 0.42, bounce: 0 };
+export const CJM_SHEET_OUT_SPEC: Transition = { duration: 0.22, ease: "easeOut" };
+export const CJM_SCRIM_IN_SPEC: Transition = { duration: 0.26, ease: "easeOut" };
+export const CJM_SCRIM_OUT_SPEC: Transition = { duration: 0.2, ease: "easeOut" };
+export const CJM_SWAP_IN_SPEC: Transition = { duration: 0.24, ease: "easeOut" };
+export const CJM_SWAP_OUT_SPEC: Transition = { duration: 0.15, ease: "easeOut" };
+export const CJM_CHECKMARK_SPEC: Transition = { type: "spring", duration: 0.36, bounce: 0 };
+export const CJM_REDUCED_FADE_SPEC: Transition = { duration: 0.15, ease: "easeOut" };
+
+const CJM_PUSH_SPRING: Transition = { type: "spring", duration: 0.42, bounce: 0 };
+const CJM_SHEET_SPRING: Transition = { type: "spring", duration: 0.45, bounce: 0 };
+
+function cjmSpec(type: TransitionType): Transition {
+  switch (type) {
+    case "sheet-up":
+    case "sheet-down":
+      return CJM_SHEET_SPRING;
+    case "push-forward":
+    case "push-back":
+      return CJM_PUSH_SPRING;
+    case "bank-internal":
+      return { duration: 0.26, ease: "easeOut" };
+    default:
+      return { duration: 0 };
+  }
+}
+
+export const cjmStageVariants: Variants = {
+  initial: (type: TransitionType) => {
+    switch (type) {
+      case "push-forward":
+        return { x: "100%", y: 0, opacity: 1, scale: 1, zIndex: 2 };
+      case "push-back":
+        return { x: PARALLAX, y: 0, opacity: 1, scale: 1, zIndex: 1 };
+      case "sheet-up":
+        return { x: 0, y: "100%", opacity: 1, scale: 1, zIndex: 3 };
+      case "sheet-down":
+        return { x: 0, y: 0, opacity: 1, scale: 0.98, zIndex: 1 };
+      case "bank-internal":
+        return { x: 0, y: 12, opacity: 0, scale: 1, zIndex: 2 };
+      default:
+        return { x: 0, y: 0, opacity: 1, scale: 1, zIndex: 1 };
+    }
+  },
+  animate: (type: TransitionType) => ({
+    x: 0,
+    y: 0,
+    opacity: 1,
+    scale: 1,
+    zIndex: enterZ(type),
+    pointerEvents: "auto",
+    transition: cjmSpec(type),
+  }),
+  exit: (type: TransitionType) => {
+    switch (type) {
+      case "push-forward":
+        return {
+          x: PARALLAX,
+          y: 0,
+          opacity: 1,
+          scale: 1,
+          zIndex: 1,
+          pointerEvents: "none",
+          transition: cjmSpec(type),
+        };
+      case "push-back":
+        return {
+          x: "100%",
+          y: 0,
+          opacity: 1,
+          scale: 1,
+          zIndex: 2,
+          pointerEvents: "none",
+          transition: cjmSpec(type),
+        };
+      case "sheet-up":
+        return {
+          x: 0,
+          y: 0,
+          opacity: 1,
+          scale: 0.98,
+          zIndex: 1,
+          pointerEvents: "none",
+          transition: cjmSpec(type),
+        };
+      case "sheet-down":
+        return {
+          x: 0,
+          y: "100%",
+          opacity: 1,
+          scale: 1,
+          zIndex: 3,
+          pointerEvents: "none",
+          transition: cjmSpec(type),
+        };
+      case "bank-internal":
+        return {
+          x: 0,
+          y: -8,
+          opacity: 0,
+          scale: 1,
+          zIndex: 1,
+          pointerEvents: "none",
+          transition: cjmSpec(type),
+        };
+      default:
+        return {
+          x: 0,
+          y: 0,
+          opacity: 1,
+          scale: 1,
+          zIndex: 1,
+          pointerEvents: "none",
+          transition: cjmSpec(type),
+        };
+    }
+  },
+};
+
+export const cjmReducedStageVariants: Variants = {
+  initial: { x: 0, y: 0, scale: 1, opacity: 0, zIndex: 2 },
+  animate: { x: 0, y: 0, scale: 1, opacity: 1, zIndex: 2, pointerEvents: "auto", transition: CJM_REDUCED_FADE_SPEC },
+  exit: { x: 0, y: 0, scale: 1, opacity: 0, zIndex: 1, pointerEvents: "none", transition: CJM_REDUCED_FADE_SPEC },
+};
+
+export const cjmBankContentVariants: Variants = {
+  initial: { opacity: 0, y: 10, scale: 0.985 },
+  animate: { opacity: 1, y: 0, scale: 1, transition: CJM_SWAP_IN_SPEC },
+  exit: { opacity: 0, y: -6, scale: 0.985, transition: CJM_SWAP_OUT_SPEC },
+};
+
+export const cjmReducedFadeVariants: Variants = {
+  initial: { opacity: 0 },
+  animate: { opacity: 1, transition: CJM_REDUCED_FADE_SPEC },
+  exit: { opacity: 0, transition: CJM_REDUCED_FADE_SPEC },
+};
+
+export const cjmSheetVariants: Variants = {
+  initial: { y: "100%" },
+  animate: { y: 0, transition: CJM_SHEET_IN_SPEC },
+  exit: { y: "100%", transition: CJM_SHEET_OUT_SPEC },
+};
+
+export const cjmScrimVariants: Variants = {
+  initial: { opacity: 0 },
+  animate: { opacity: 1, transition: CJM_SCRIM_IN_SPEC },
+  exit: { opacity: 0, transition: CJM_SCRIM_OUT_SPEC },
+};

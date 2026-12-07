@@ -96,6 +96,8 @@ const CONTRACTOR_LOADERS: Record<
     import("./OrderTrackerScreen").then((m) => ({ default: m.OrderTrackerScreen })),
   warranty_checkout: () =>
     import("./WarrantyCheckoutScreen").then((m) => ({ default: m.WarrantyCheckoutScreen })),
+  forma_checkout: () =>
+    import("./FormaCheckoutScreen").then((m) => ({ default: m.FormaCheckoutScreen })),
 };
 
 /*
@@ -114,6 +116,8 @@ interface Props {
   showHandoff: boolean;
   /** Принудительная стадия для съёмки и ревью. */
   initialStage: DemoStage | null;
+  /** Колбэк для CJM-стенда, отслеживающего текущую стадию. */
+  onStageChange?: (stage: DemoStage) => void;
 }
 
 /**
@@ -132,7 +136,13 @@ interface Props {
  *
  * Экраны банка получают `theme.bankPayload` и НЕ получают theme.
  */
-export function ScreenHost({ theme, forcedState, showHandoff, initialStage }: Props) {
+export function ScreenHost({
+  theme,
+  forcedState,
+  showHandoff,
+  initialStage,
+  onStageChange,
+}: Props) {
   const { tenant, bankPayload } = theme;
   const timings = tenant.demo.timings;
   const phoneGate = tenant.ozon.phone_gate;
@@ -168,6 +178,9 @@ export function ScreenHost({ theme, forcedState, showHandoff, initialStage }: Pr
         ? "home"
         : "contractor");
   const [stage, setStage] = useState<DemoStage>(startStage);
+  useEffect(() => {
+    onStageChange?.(stage);
+  }, [onStageChange, stage]);
   const [bankLoading, setBankLoading] = useState(false);
   const [amountOverride, setAmountOverride] = useState<number | null>(null);
   const isWarrantyCheckout = tenant.archetype === "warranty_checkout";

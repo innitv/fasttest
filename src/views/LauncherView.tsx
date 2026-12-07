@@ -48,6 +48,7 @@ const CAPTIONS: Record<string, { name: string; kind: string }> = {
   onlinetours: { name: "Onlinetours", kind: "Оплата брони тура, шаги оформления и шторка способов" },
   ndflka: { name: "НДФЛка", kind: "Заказ в кабинете: трекер шагов услуги и шторка оплаты кнопками" },
   autoteka: { name: "Автотека", kind: "Чекаут автогарантии с двумя тарифами и двумя кнопками оплаты" },
+  forma: { name: "FORMA (V2)", kind: "Чекаут FORMA V2 на общих рельсах: шторка способов, инлайн-телефон и пуш" },
 };
 
 /*

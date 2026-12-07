@@ -1,6 +1,8 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 
-import { logDiagnostics } from "@demo/theme/build-theme";
+import { buildTheme, logDiagnostics } from "@demo/theme/build-theme";
+import { applyFormaStage, type FormaStageId } from "@demo/theme/forma-stages";
+import { FormaStageContext } from "@demo/views/FormaStageContext";
 import {
   loadTenant,
   TenantLoadError,
@@ -45,6 +47,7 @@ const PATH_ROUTES: Record<string, { tenant: string; archetype: TenantConfig["arc
   "/onlinetours": { tenant: "onlinetours", archetype: "booking_payment" },
   "/ndflka": { tenant: "ndflka", archetype: "order_tracker" },
   "/autoteka": { tenant: "autoteka", archetype: "warranty_checkout" },
+  "/forma": { tenant: "forma", archetype: "forma_checkout" },
 };
 
 /**
@@ -56,6 +59,10 @@ const PATH_ROUTES: Record<string, { tenant: string; archetype: TenantConfig["arc
  * заглушку, и подрядчик, получивший свою ссылку, списка не увидит.
  */
 const LAUNCHER_PATH = "/__launcher";
+const CJM_PATH = "/cjm";
+const A3CjmApp = lazy(() =>
+  import("@demo/views/A3CjmApp").then((m) => ({ default: m.A3CjmApp })),
+);
 
 export function App() {
   const search = typeof window === "undefined" ? "" : window.location.search;
@@ -68,6 +75,15 @@ export function App() {
    * ПУСТОЙ экран, а не спиннер (см. рендер ниже).
    */
   const [route, setRoute] = useState<Route>({ kind: "loading" });
+  const [formaStageId, setFormaStageId] = useState<FormaStageId>(1);
+  const [formaRepeat, setFormaRepeat] = useState(false);
+  const [formaResetKey, setFormaResetKey] = useState(0);
+
+  const effectiveTheme = useMemo(() => {
+    if (route.kind !== "screen") return null;
+    if (route.theme.tenant.tenant_id !== "forma") return route.theme;
+    return buildTheme(applyFormaStage(route.theme.tenant, formaStageId, formaRepeat));
+  }, [route, formaStageId, formaRepeat]);
   useEffect(() => {
     let cancelled = false;
     resolveRoute(pathname, search).then((next) => {
@@ -128,6 +144,13 @@ export function App() {
       />
     );
   }
+  if (route.kind === "cjm") {
+    return (
+      <Suspense fallback={<div style={{ minHeight: "100vh" }} />}>
+        <A3CjmApp />
+      </Suspense>
+    );
+  }
   if (route.kind === "stub") return <StubView />;
   if (route.kind === "error") {
     return (
@@ -139,9 +162,40 @@ export function App() {
     );
   }
 
+  const activeTheme = effectiveTheme ?? route.theme;
+
+  if (activeTheme.tenant.tenant_id === "forma") {
+    return (
+      <FormaStageContext.Provider
+        value={{
+          stageId: formaStageId,
+          isRepeatVisit: formaRepeat,
+          onSelectStage: (next) => {
+            setFormaStageId(next);
+            setFormaRepeat(false);
+            setFormaResetKey((k) => k + 1);
+          },
+          onToggleRepeat: () => {
+            setFormaRepeat((v) => !v);
+            setFormaResetKey((k) => k + 1);
+          },
+          onReset: () => setFormaResetKey((k) => k + 1),
+        }}
+      >
+        <ScreenHost
+          key={`forma-${formaStageId}-${formaRepeat}-${formaResetKey}`}
+          theme={activeTheme}
+          forcedState={route.forcedState}
+          showHandoff={route.showHandoff}
+          initialStage={route.initialStage}
+        />
+      </FormaStageContext.Provider>
+    );
+  }
+
   return (
     <ScreenHost
-      theme={route.theme}
+      theme={activeTheme}
       forcedState={route.forcedState}
       showHandoff={route.showHandoff}
       initialStage={route.initialStage}
@@ -152,6 +206,7 @@ export function App() {
 type Route =
   | { kind: "loading" }
   | { kind: "launcher" }
+  | { kind: "cjm" }
   | { kind: "stub" }
   | { kind: "error"; failure: LoadFailure }
   | {
@@ -174,6 +229,9 @@ async function resolveRoute(pathname: string, search: string): Promise<Route> {
   // Страница со списком демо — по служебному пути, и только по нему.
   if (path === LAUNCHER_PATH) {
     return { kind: "launcher" };
+  }
+  if (path === CJM_PATH) {
+    return { kind: "cjm" };
   }
 
   // Прямая ссылка подрядчика: путь задаёт тему и архетип, query уточняет состояние.

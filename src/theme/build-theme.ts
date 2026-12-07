@@ -461,6 +461,7 @@ function validateSemantics(tenant: TenantConfig): Diagnostic[] {
     // та же, подача задаётся `payment_sheet.presentation`.
     order_tracker: "sheet_select",
     warranty_checkout: "vertical_buttons",
+    forma_checkout: "sheet_select",
   };
   const expectedLayout = layoutByArchetype[tenant.archetype];
   if (tenant.payment_list.layout !== expectedLayout) {

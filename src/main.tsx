@@ -19,7 +19,7 @@ createRoot(rootElement).render(
       opacity: движение убирается, экраны и контент остаются, длительность
       splash задаётся отдельным таймером и не зависит от motion.
     */}
-    <MotionConfig reducedMotion="user">
+    <MotionConfig reducedMotion="never">
       {/*
         Возможности движения грузятся отдельным куском, а не целой
         библиотекой: демо использует анимации, exit-переходы и tap-жест —

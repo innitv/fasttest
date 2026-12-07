@@ -157,6 +157,12 @@ const ARCHETYPE_DEFAULTS: Record<
     paymentPurpose: "Оплата автогарантии",
     summaryDetail: "Гарантия на автомобиль",
   },
+  forma_checkout: {
+    returnLabel: "Вернуться к заказу",
+    paidTitle: "Оплата прошла успешно",
+    paymentPurpose: "ООО «ФОРМА» · Заказ #4821",
+    summaryDetail: "Самовывоз · Тверская, 18",
+  },
   subscription_bind: {
     // Возврат — в тот же чекаут, из которого пользователь ушёл: подписка
     // подключается ВНУТРИ сценария подрядчика, а не в отдельном приложении.

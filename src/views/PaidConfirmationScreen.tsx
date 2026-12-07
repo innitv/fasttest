@@ -35,6 +35,140 @@ interface Props {
  * доказательство, что экран собран по осям, а не перекрашен.
  */
 export function PaidConfirmationScreen({ tenant, payload, onRestart }: Props) {
+  if (tenant.archetype === "forma_checkout") {
+    return (
+      <div
+        data-testid="paid-confirmation"
+        className="relative flex h-full w-full flex-col overflow-y-auto"
+        style={{
+          background: "var(--t-surface-card)",
+          color: "var(--t-text-primary)",
+          fontFamily: "var(--t-font-family)",
+          padding: "88px 20px calc(24px + env(safe-area-inset-bottom, 0px))",
+        }}
+      >
+        <div className="flex flex-col items-center" style={{ gap: 14 }}>
+          <div
+            aria-hidden="true"
+            className="flex items-center justify-center shrink-0"
+            style={{
+              width: 56,
+              height: 56,
+              borderRadius: 12,
+              backgroundColor: "var(--t-surface-form)",
+              color: "var(--t-surface-positive)",
+            }}
+          >
+            <CheckGlyph size={24} />
+          </div>
+
+          <h1
+            data-testid="paid-title"
+            style={{
+              margin: 0,
+              fontSize: 22,
+              fontWeight: 500,
+              letterSpacing: "-0.44px",
+              textAlign: "center",
+              color: "var(--t-text-primary)",
+            }}
+          >
+            Заказ оформлен
+          </h1>
+
+          <p
+            style={{
+              margin: 0,
+              fontSize: 13,
+              lineHeight: "19px",
+              textAlign: "center",
+              color: "var(--t-text-muted)",
+              maxWidth: 310,
+            }}
+          >
+            Оплата {payload.amount} подтверждена. Чек и детали доставки уже в личном кабинете.
+          </p>
+
+          <div
+            data-testid="paid-summary"
+            className="flex w-full flex-col items-center"
+            style={{
+              backgroundColor: "var(--t-surface-form)",
+              borderRadius: 16,
+              padding: "14px 16px",
+              gap: 4,
+            }}
+          >
+            <span
+              style={{
+                fontSize: 12,
+                fontWeight: 500,
+                letterSpacing: "0.6px",
+                color: "var(--t-text-muted)",
+              }}
+            >
+              НОМЕР ЗАКАЗА
+            </span>
+            <span
+              style={{
+                fontSize: 18,
+                fontWeight: 700,
+                color: "var(--t-text-primary)",
+              }}
+            >
+              #30AZ50TR8
+            </span>
+            <span
+              style={{
+                fontSize: 12,
+                fontWeight: 500,
+                color: "var(--t-surface-positive)",
+              }}
+            >
+              Бонус за оплату через Ozon Банк
+            </span>
+            <span
+              style={{
+                fontSize: 12,
+                color: "var(--t-text-muted)",
+              }}
+            >
+              {payload.summaryDetail}
+            </span>
+          </div>
+        </div>
+
+        <div className="flex-1 min-h-6" />
+
+        <div className="flex w-full flex-col shrink-0" style={{ gap: 10 }}>
+          <PrimaryButton
+            label="Отследить заказ"
+            loadingLabel="Отследить заказ"
+            state="default"
+            onClick={onRestart}
+            testId="paid-restart-cta"
+          />
+          <button
+            type="button"
+            onClick={onRestart}
+            className="flex items-center justify-center cursor-pointer"
+            style={{
+              height: 50,
+              borderRadius: 999,
+              backgroundColor: "var(--t-surface-form)",
+              color: "var(--t-text-primary)",
+              fontSize: 14,
+              fontWeight: 500,
+              border: "none",
+            }}
+          >
+            Продолжить покупки
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   const sticky = tenant.cta.placement === "sticky";
 
   const summary =

@@ -33,6 +33,7 @@ export type DemoStage =
   | "splash"
   | "bank_payment"
   | "bank_success"
+  | "polling"
   | "paid";
 
 export const DEMO_STAGES: readonly DemoStage[] = [
@@ -45,6 +46,7 @@ export const DEMO_STAGES: readonly DemoStage[] = [
   "splash",
   "bank_payment",
   "bank_success",
+  "polling",
   "paid",
 ];
 

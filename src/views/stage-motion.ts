@@ -92,6 +92,7 @@ export function transitionFor(prev: DemoStage | null, next: DemoStage): Transiti
   if (isBank(prev) && isBank(next)) return "bank-internal";
   // Возврат из банка в магазин (успех → подрядчик, отмена оплаты → подрядчик).
   if (isBank(prev) && !isBank(next)) return "sheet-down";
+  if (prev === "polling" && next === "paid") return "push-forward";
   // Рестарт демо (paid → contractor) и прочее — без полноэкранного движения.
   return "none";
 }

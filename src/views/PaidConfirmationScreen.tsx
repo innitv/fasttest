@@ -5,12 +5,14 @@ import {
 } from "@demo/components/PrimaryButton";
 import { CheckGlyph, SurfaceCard } from "@demo/components/primitives";
 import { COPY } from "@demo/content/copy";
+import { formatPhoneMask } from "@demo/lib/phone";
 import type { BankPayload } from "@demo/theme/bank-payload";
-import type { TenantConfig } from "@demo/theme/tenant.schema";
+import { OZON_LABEL, type TenantConfig } from "@demo/theme/tenant.schema";
 
 interface Props {
   tenant: TenantConfig;
   payload: BankPayload;
+  phoneDigits?: string;
   onRestart: () => void;
 }
 
@@ -34,136 +36,244 @@ interface Props {
  * у `uchi-like`. Структура блока сводки различается по оси 1. Это и есть
  * доказательство, что экран собран по осям, а не перекрашен.
  */
-export function PaidConfirmationScreen({ tenant, payload, onRestart }: Props) {
+export function PaidConfirmationScreen({ tenant, payload, phoneDigits, onRestart }: Props) {
   if (tenant.archetype === "forma_checkout") {
+    const receiptPhone =
+      phoneDigits && phoneDigits.length === 10
+        ? `+7 ${formatPhoneMask(phoneDigits)}`
+        : "+7 (999) 012-34-56";
+
     return (
       <div
         data-testid="paid-confirmation"
-        className="relative flex h-full w-full flex-col overflow-y-auto"
+        className="relative flex h-full w-full flex-col"
         style={{
-          background: "var(--t-surface-card)",
+          background: "var(--t-surface-background)",
           color: "var(--t-text-primary)",
           fontFamily: "var(--t-font-family)",
-          padding: "88px 20px calc(24px + env(safe-area-inset-bottom, 0px))",
         }}
       >
-        <div className="flex flex-col items-center" style={{ gap: 14 }}>
-          <div
-            aria-hidden="true"
-            className="flex items-center justify-center shrink-0"
+        {/* Шапка: FORMA слева, Заказ #4821 по центру, крестик справа */}
+        <header
+          className="relative flex items-center justify-between shrink-0"
+          style={{ height: 48, padding: "0 var(--t-page-padding)" }}
+        >
+          <span
             style={{
-              width: 56,
-              height: 56,
-              borderRadius: 12,
-              backgroundColor: "var(--t-surface-form)",
-              color: "var(--t-surface-positive)",
+              fontSize: 17,
+              fontWeight: "var(--t-title-weight)",
+              color: "var(--t-text-primary)",
             }}
           >
-            <CheckGlyph size={24} />
+            {tenant.display_name}
+          </span>
+          <span
+            style={{
+              fontSize: 14,
+              color: "var(--t-text-muted)",
+            }}
+          >
+            Заказ №4821
+          </span>
+          <button
+            type="button"
+            aria-label="Закрыть"
+            onClick={onRestart}
+            className="inline-flex items-center justify-center rounded-full cursor-pointer"
+            style={{
+              width: 36,
+              height: 36,
+              backgroundColor: "var(--t-surface-card)",
+              border: "1px solid var(--t-surface-divider)",
+              color: "var(--t-text-primary)",
+              fontSize: 14,
+            }}
+          >
+            ✕
+          </button>
+        </header>
+
+        <div
+          className="no-scrollbar flex flex-1 min-h-0 flex-col items-center overflow-y-auto"
+          style={{
+            padding: "40px var(--t-page-padding) calc(24px + env(safe-area-inset-bottom, 0px))",
+          }}
+        >
+          {/* Зелёная галочка с мягким ореолом */}
+          <div
+            aria-hidden="true"
+            className="flex items-center justify-center rounded-full shrink-0"
+            style={{
+              width: 76,
+              height: 76,
+              backgroundColor: "rgba(22, 163, 74, 0.12)",
+            }}
+          >
+            <span
+              className="flex items-center justify-center rounded-full"
+              style={{
+                width: 56,
+                height: 56,
+                backgroundColor: "var(--t-surface-positive)",
+                color: "var(--t-brand-on)",
+              }}
+            >
+              <CheckGlyph size={26} />
+            </span>
           </div>
 
           <h1
             data-testid="paid-title"
             style={{
-              margin: 0,
-              fontSize: 22,
-              fontWeight: 500,
-              letterSpacing: "-0.44px",
+              margin: "16px 0 0",
+              fontSize: 24,
+              fontWeight: "var(--t-title-weight)",
               textAlign: "center",
               color: "var(--t-text-primary)",
             }}
           >
-            Заказ оформлен
+            Оплата прошла успешно
           </h1>
 
           <p
             style={{
-              margin: 0,
-              fontSize: 13,
-              lineHeight: "19px",
+              margin: "8px 0 0",
+              fontSize: 14,
+              lineHeight: "20px",
               textAlign: "center",
               color: "var(--t-text-muted)",
-              maxWidth: 310,
             }}
           >
-            Оплата {payload.amount} подтверждена. Чек и детали доставки уже в личном кабинете.
+            Заказ №4821 оформлен — уже собираем его.
+            <br />
+            Чек отправили на {receiptPhone}
           </p>
 
+          {/* Карточка заказа (155:144) */}
           <div
             data-testid="paid-summary"
-            className="flex w-full flex-col items-center"
+            className="flex w-full flex-col shrink-0"
             style={{
-              backgroundColor: "var(--t-surface-form)",
-              borderRadius: 16,
-              padding: "14px 16px",
-              gap: 4,
+              marginTop: 28,
+              backgroundColor: "var(--t-surface-card)",
+              borderRadius: 20,
+              padding: 16,
+              gap: 14,
             }}
           >
-            <span
-              style={{
-                fontSize: 12,
-                fontWeight: 500,
-                letterSpacing: "0.6px",
-                color: "var(--t-text-muted)",
-              }}
-            >
-              НОМЕР ЗАКАЗА
-            </span>
-            <span
-              style={{
-                fontSize: 18,
-                fontWeight: 700,
-                color: "var(--t-text-primary)",
-              }}
-            >
-              #30AZ50TR8
-            </span>
-            <span
-              style={{
-                fontSize: 12,
-                fontWeight: 500,
-                color: "var(--t-surface-positive)",
-              }}
-            >
-              Бонус за оплату через Ozon Банк
-            </span>
-            <span
-              style={{
-                fontSize: 12,
-                color: "var(--t-text-muted)",
-              }}
-            >
-              {payload.summaryDetail}
-            </span>
+            <div className="flex items-center gap-3">
+              <img
+                src="/cjm/nike-air-max.png"
+                alt="Nike Air Max 90"
+                className="shrink-0 object-cover"
+                style={{
+                  width: 52,
+                  height: 52,
+                  borderRadius: 12,
+                  backgroundColor: "var(--t-surface-form)",
+                }}
+              />
+              <div className="flex-1 min-w-0">
+                <div
+                  className="truncate"
+                  style={{
+                    fontSize: 15,
+                    fontWeight: "var(--t-emphasis-weight)",
+                    color: "var(--t-text-primary)",
+                  }}
+                >
+                  Nike Air Max 90 + Худи
+                </div>
+                <div style={{ fontSize: 13, color: "var(--t-text-muted)", marginTop: 2 }}>
+                  2 позиции · 42 RU и L
+                </div>
+              </div>
+              <span
+                className="tabular-nums shrink-0"
+                style={{
+                  fontSize: 15,
+                  fontWeight: "var(--t-emphasis-weight)",
+                  color: "var(--t-text-primary)",
+                }}
+              >
+                {payload.amount}
+              </span>
+            </div>
+
+            <div style={{ height: 1, backgroundColor: "var(--t-surface-divider)" }} />
+
+            <div className="flex flex-col" style={{ gap: 4 }}>
+              <div className="flex items-center justify-between gap-2">
+                <span
+                  style={{
+                    fontSize: 14,
+                    fontWeight: "var(--t-emphasis-weight)",
+                    color: "var(--t-text-primary)",
+                  }}
+                >
+                  {payload.summaryDetail}
+                </span>
+                <span
+                  style={{
+                    fontSize: 13,
+                    fontWeight: "var(--t-emphasis-weight)",
+                    color: "var(--t-surface-positive)",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  10:00–18:00
+                </span>
+              </div>
+              <span style={{ fontSize: 12, color: "var(--t-text-muted)" }}>
+                Примерка 15 мин · хранение 5 дней · бесплатно
+              </span>
+            </div>
+
+            <div style={{ height: 1, backgroundColor: "var(--t-surface-divider)" }} />
+
+            <div className="flex items-center justify-between gap-2">
+              <span style={{ fontSize: 14, color: "var(--t-text-muted)" }}>
+                Способ оплаты
+              </span>
+              <span
+                style={{
+                  fontSize: 14,
+                  fontWeight: "var(--t-emphasis-weight)",
+                  color: "var(--t-text-primary)",
+                }}
+              >
+                {OZON_LABEL} · A3 Pay
+              </span>
+            </div>
           </div>
-        </div>
 
-        <div className="flex-1 min-h-6" />
+          <div className="flex-1 min-h-6" />
 
-        <div className="flex w-full flex-col shrink-0" style={{ gap: 10 }}>
-          <PrimaryButton
-            label="Отследить заказ"
-            loadingLabel="Отследить заказ"
-            state="default"
-            onClick={onRestart}
-            testId="paid-restart-cta"
-          />
-          <button
-            type="button"
-            onClick={onRestart}
-            className="flex items-center justify-center cursor-pointer"
-            style={{
-              height: 50,
-              borderRadius: 999,
-              backgroundColor: "var(--t-surface-form)",
-              color: "var(--t-text-primary)",
-              fontSize: 14,
-              fontWeight: 500,
-              border: "none",
-            }}
-          >
-            Продолжить покупки
-          </button>
+          <div className="flex w-full flex-col shrink-0" style={{ gap: 10 }}>
+            <PrimaryButton
+              label="Вернуться к заказу"
+              loadingLabel="Вернуться к заказу"
+              state="default"
+              onClick={onRestart}
+              testId="paid-restart-cta"
+            />
+            <button
+              type="button"
+              onClick={onRestart}
+              className="flex items-center justify-center cursor-pointer"
+              style={{
+                height: 50,
+                borderRadius: 999,
+                backgroundColor: "var(--t-surface-form)",
+                color: "var(--t-text-primary)",
+                fontSize: 15,
+                fontWeight: "var(--t-emphasis-weight)",
+                border: "none",
+              }}
+            >
+              Скачать чек
+            </button>
+          </div>
         </div>
       </div>
     );

@@ -37,6 +37,9 @@ import type { ForcedState, PhoneGateSlot, ScreenProps, WarrantyDraft } from "./s
 const FormaPhoneScreen = lazy(() =>
   import("./FormaPhoneScreen").then((m) => ({ default: m.FormaPhoneScreen })),
 );
+const FormaPollingScreen = lazy(() =>
+  import("./FormaPollingScreen").then((m) => ({ default: m.FormaPollingScreen })),
+);
 
 /*
  * Экраны подрядчика грузятся ПО ТРЕБОВАНИЮ, а не все разом.
@@ -532,10 +535,15 @@ export function ScreenHost({
 
   // ── Шаг 5→6: возврат к подрядчику ──────────────────────────────────
   const handleReturn = useCallback(() => {
-    setStage("paid");
     track("returned_to_contractor", { ...base, method_id: OZON_METHOD_ID });
+    if (tenant.archetype === "forma_checkout") {
+      setStage("polling");
+      later(() => setStage("paid"), 1600);
+      return;
+    }
+    setStage("paid");
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tenant.tenant_id, tenant.archetype]);
+  }, [later, tenant.tenant_id, tenant.archetype]);
 
   /** «Начать сначала»: сброс демо без перезагрузки страницы. */
   const handleRestart = useCallback(() => {
@@ -803,11 +811,25 @@ export function ScreenHost({
         );
       case "bank_success":
         return <BankSuccessScreen payload={payload} onReturn={handleReturn} />;
+      case "polling":
+        return (
+          <Suspense fallback={null}>
+            <FormaPollingScreen
+              payload={payload}
+              onSkipToPaid={() => {
+                clearTimers();
+                setStage("paid");
+              }}
+              onBack={handleRestart}
+            />
+          </Suspense>
+        );
       case "paid":
         return (
           <PaidConfirmationScreen
             tenant={tenant}
             payload={payload}
+            phoneDigits={phoneDigits}
             onRestart={handleRestart}
           />
         );

@@ -176,7 +176,7 @@ export function FormaPhoneScreen({
           </div>
         </div>
 
-        {/* Карточка номера телефона (ввод 96:405 или подтверждён 106:162) */}
+        {/* Карточка номера телефона (отступы неизменны; при pushSent — disabled) */}
         {phoneGate && (
           <div
             data-testid="phone-gate"
@@ -185,12 +185,12 @@ export function FormaPhoneScreen({
               backgroundColor: "var(--t-surface-card)",
               borderRadius: 18,
               padding: "14px 16px",
-              gap: pushSent ? 10 : 8,
+              gap: 8,
             }}
           >
             <div className="flex items-center justify-between">
               <label
-                htmlFor={pushSent ? undefined : "phone-input"}
+                htmlFor="phone-input"
                 style={{
                   fontSize: 13,
                   fontWeight: "var(--t-emphasis-weight)",
@@ -218,124 +218,99 @@ export function FormaPhoneScreen({
               )}
             </div>
 
-            {pushSent ? (
-              <div
-                data-testid="phone-confirmed-value"
-                className="flex items-center justify-between"
+            <div
+              data-testid="phone-field"
+              className="flex items-center justify-between"
+              style={{
+                height: 48,
+                padding: "0 12px 0 14px",
+                borderRadius: 12,
+                backgroundColor: "var(--t-surface-form)",
+                opacity: pushSent ? 0.6 : 1,
+                border: inlineError
+                  ? "1.5px solid var(--t-surface-field-error)"
+                  : focused && !pushSent
+                    ? "1.5px solid var(--t-focus-ring)"
+                    : "1.5px solid transparent",
+                gap: 6,
+              }}
+            >
+              <span
+                aria-hidden="true"
                 style={{
-                  height: 46,
-                  padding: "0 12px 0 14px",
-                  borderRadius: 12,
-                  backgroundColor: "var(--t-surface-form)",
+                  fontSize: 17,
+                  fontWeight: "var(--t-emphasis-weight)",
+                  color: "var(--t-text-primary)",
                 }}
               >
-                <span
-                  className="tabular-nums"
+                +7
+              </span>
+              <input
+                ref={inputRef}
+                id="phone-input"
+                data-testid="phone-input"
+                type="text"
+                inputMode="tel"
+                enterKeyHint="done"
+                autoComplete="off"
+                disabled={pushSent}
+                readOnly={phoneGate.checking}
+                value={formatPhoneMask(digits)}
+                placeholder="(999) 000-00-00"
+                aria-label="Номер телефона в Ozon Банке"
+                aria-describedby="phone-message"
+                aria-invalid={error ? true : undefined}
+                onChange={(e) => phoneGate.onChange(normalizePhoneDigits(e.target.value))}
+                onFocus={() => setFocused(true)}
+                onBlur={() => setFocused(false)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    phoneGate.onSubmit();
+                  }
+                }}
+                className="min-w-0 flex-1 bg-transparent tabular-nums disabled:cursor-not-allowed"
+                style={{
+                  fontSize: 17,
+                  fontWeight: "var(--t-emphasis-weight)",
+                  color: "var(--t-text-primary)",
+                  border: "none",
+                  outline: "none",
+                }}
+              />
+              {digits.length > 0 && !phoneGate.checking && !pushSent && (
+                <button
+                  type="button"
+                  aria-label="Очистить номер"
+                  onClick={() => {
+                    phoneGate.onChange("");
+                    focusWithoutScroll(inputRef.current);
+                  }}
+                  className="inline-flex items-center justify-center rounded-full shrink-0 cursor-pointer"
                   style={{
-                    fontSize: 16,
-                    fontWeight: "var(--t-emphasis-weight)",
-                    color: "var(--t-text-primary)",
+                    width: 24,
+                    height: 24,
+                    backgroundColor: "var(--t-surface-divider)",
+                    color: "var(--t-text-muted)",
+                    fontSize: 11,
+                    border: "none",
                   }}
                 >
-                  {formattedPhone}
-                </span>
-                <img src="/cjm/lock.svg" alt="" width={16} height={16} />
-              </div>
-            ) : (
-              <>
-                <div
-                  data-testid="phone-field"
-                  className="flex items-center justify-between"
-                  style={{
-                    height: 48,
-                    padding: "0 12px 0 14px",
-                    borderRadius: 12,
-                    backgroundColor: "var(--t-surface-form)",
-                    border: inlineError
-                      ? "1.5px solid var(--t-surface-field-error)"
-                      : focused
-                        ? "1.5px solid var(--t-focus-ring)"
-                        : "1.5px solid transparent",
-                    gap: 6,
-                  }}
-                >
-                  <span
-                    aria-hidden="true"
-                    style={{
-                      fontSize: 17,
-                      fontWeight: "var(--t-emphasis-weight)",
-                      color: "var(--t-text-primary)",
-                    }}
-                  >
-                    +7
-                  </span>
-                  <input
-                    ref={inputRef}
-                    id="phone-input"
-                    data-testid="phone-input"
-                    type="text"
-                    inputMode="tel"
-                    enterKeyHint="done"
-                    autoComplete="off"
-                    readOnly={phoneGate.checking}
-                    value={formatPhoneMask(digits)}
-                    placeholder="(999) 000-00-00"
-                    aria-label="Номер телефона в Ozon Банке"
-                    aria-describedby="phone-message"
-                    aria-invalid={error ? true : undefined}
-                    onChange={(e) => phoneGate.onChange(normalizePhoneDigits(e.target.value))}
-                    onFocus={() => setFocused(true)}
-                    onBlur={() => setFocused(false)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") {
-                        e.preventDefault();
-                        phoneGate.onSubmit();
-                      }
-                    }}
-                    className="min-w-0 flex-1 bg-transparent tabular-nums"
-                    style={{
-                      fontSize: 17,
-                      fontWeight: "var(--t-emphasis-weight)",
-                      color: "var(--t-text-primary)",
-                      border: "none",
-                      outline: "none",
-                    }}
-                  />
-                  {digits.length > 0 && !phoneGate.checking && (
-                    <button
-                      type="button"
-                      aria-label="Очистить номер"
-                      onClick={() => {
-                        phoneGate.onChange("");
-                        focusWithoutScroll(inputRef.current);
-                      }}
-                      className="inline-flex items-center justify-center rounded-full shrink-0 cursor-pointer"
-                      style={{
-                        width: 24,
-                        height: 24,
-                        backgroundColor: "var(--t-surface-divider)",
-                        color: "var(--t-text-muted)",
-                        fontSize: 11,
-                        border: "none",
-                      }}
-                    >
-                      ✕
-                    </button>
-                  )}
-                </div>
+                  ✕
+                </button>
+              )}
+            </div>
 
-                <span
-                  id="phone-message"
-                  role={inlineError ? "alert" : undefined}
-                  style={{
-                    fontSize: 12,
-                    color: inlineError ? "var(--t-surface-field-error)" : "var(--t-text-muted)",
-                  }}
-                >
-                  {hintText}
-                </span>
-              </>
-            )}
+            <span
+              id="phone-message"
+              role={inlineError ? "alert" : undefined}
+              style={{
+                fontSize: 12,
+                color: inlineError ? "var(--t-surface-field-error)" : "var(--t-text-muted)",
+              }}
+            >
+              {hintText}
+            </span>
           </div>
         )}
 

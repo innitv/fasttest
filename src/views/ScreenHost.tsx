@@ -190,6 +190,7 @@ export function ScreenHost({
     onStageChange?.(stage);
   }, [onStageChange, stage]);
   const [bankLoading, setBankLoading] = useState(false);
+  const [formaPolling, setFormaPolling] = useState(false);
   const [amountOverride, setAmountOverride] = useState<number | null>(null);
   const isWarrantyCheckout = tenant.archetype === "warranty_checkout";
   const warrantyDemo = isWarrantyCheckout ? tenant.content.warranty_demo : null;
@@ -537,18 +538,17 @@ export function ScreenHost({
   const handleReturn = useCallback(() => {
     track("returned_to_contractor", { ...base, method_id: OZON_METHOD_ID });
     if (tenant.archetype === "forma_checkout") {
-      setStage("polling");
-      later(() => setStage("paid"), 1600);
-      return;
+      setFormaPolling(true);
     }
     setStage("paid");
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [later, tenant.tenant_id, tenant.archetype]);
+  }, [tenant.tenant_id, tenant.archetype]);
 
   /** «Начать сначала»: сброс демо без перезагрузки страницы. */
   const handleRestart = useCallback(() => {
     clearTimers();
     setBankLoading(false);
+    setFormaPolling(false);
     setCtaState("default");
     setSelected(tenant.payment_list.default_selected);
     if (isWarrantyCheckout) {
@@ -830,6 +830,7 @@ export function ScreenHost({
             tenant={tenant}
             payload={payload}
             phoneDigits={phoneDigits}
+            startWithPolling={formaPolling}
             onRestart={handleRestart}
           />
         );

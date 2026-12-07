@@ -51,7 +51,7 @@ export function FormaCheckoutScreen({
 
   return (
     <div
-      className="relative flex-1 min-h-0 flex flex-col"
+      className="relative flex h-full w-full flex-col"
       style={{
         backgroundColor: "var(--t-surface-background)",
         color: "var(--t-text-primary)",
@@ -108,7 +108,8 @@ export function FormaCheckoutScreen({
 
       {/* Скролл-контент */}
       <div
-        className="flex-1 min-h-0 overflow-y-auto flex flex-col"
+        data-testid="scroll-container"
+        className="no-scrollbar relative flex-1 min-h-0 overflow-y-auto flex flex-col"
         style={{
           padding: "6px var(--t-page-padding) 16px",
           gap: "var(--t-block-gap)",

@@ -1,8 +1,12 @@
+import { AnimatePresence, m } from "framer-motion";
+
 import { PhoneGateBlock } from "@demo/components/PhoneGateBlock";
 import { PrimaryButton, type ButtonState } from "@demo/components/PrimaryButton";
 import { formatMoney } from "@demo/content/copy";
+import { formatPhoneMask } from "@demo/lib/phone";
 import type { TenantConfig } from "@demo/theme/tenant.schema";
 import type { PhoneGateSlot } from "./screen-props";
+import { SHEET_OVERLAY_SPEC, SHEET_SCRIM_SPEC } from "./stage-motion";
 
 interface Props {
   tenant: TenantConfig;
@@ -16,10 +20,12 @@ interface Props {
 }
 
 /**
- * Второй экран для `forma_checkout` (`ozon_rail` — макет Figma 69:191).
+ * Второй экран для `forma_checkout` (`ozon_rail` — макет Figma 69:191 + 81:250).
  *
  * Отделяет оформление заказа от проверки номера Ozon Банка:
- * пуш-уведомление приходит поверх этого экрана.
+ * - пустое / неполное поле подсвечивается инлайн в `PhoneGateBlock`;
+ * - `not_client` (`9990000000`) открывает шторку «Счёт в Ozon Банке не найден»;
+ * - пуш-уведомление приходит поверх этого экрана.
  */
 export function FormaPhoneScreen({
   tenant,
@@ -36,6 +42,10 @@ export function FormaPhoneScreen({
   const ctaLabel = tenant.cta.include_amount
     ? `Продолжить · ${formatMoney(payable)}`
     : "Продолжить";
+  const notClientOpen = phoneGate?.error === "not_client";
+  const formattedPhone = phoneGate?.digits
+    ? `+7 ${formatPhoneMask(phoneGate.digits)}`
+    : "+7 (999) 000-00-00";
 
   return (
     <div
@@ -141,7 +151,7 @@ export function FormaPhoneScreen({
               padding: "14px 16px",
             }}
           >
-            <PhoneGateBlock {...phoneGate} autoReveal={false} />
+            <PhoneGateBlock {...phoneGate} autoReveal={false} look="card" />
           </div>
         )}
 
@@ -174,6 +184,130 @@ export function FormaPhoneScreen({
           </button>
         </div>
       </div>
+
+      {/* Шторка ошибки «Счёт в Ozon Банке не найден» (макет Figma 81:250) */}
+      <AnimatePresence>
+        {notClientOpen && phoneGate && (
+          <>
+            <m.div
+              key="forma-error-scrim"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={SHEET_SCRIM_SPEC}
+              onClick={() => phoneGate.onChange("")}
+              className="absolute inset-0 z-30"
+              style={{ backgroundColor: "rgba(0, 0, 0, 0.45)" }}
+            />
+            <m.div
+              key="forma-error-sheet"
+              data-testid="forma-not-client-sheet"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="forma-not-client-title"
+              initial={{ y: "100%" }}
+              animate={{ y: 0 }}
+              exit={{ y: "100%" }}
+              transition={SHEET_OVERLAY_SPEC}
+              className="absolute inset-x-0 bottom-0 z-40 flex flex-col"
+              style={{
+                backgroundColor: "var(--t-surface-card)",
+                borderTopLeftRadius: "var(--t-radius-card)",
+                borderTopRightRadius: "var(--t-radius-card)",
+                padding: "10px 20px calc(24px + env(safe-area-inset-bottom, 0px))",
+              }}
+            >
+              <div className="relative flex justify-center" style={{ marginBottom: 14 }}>
+                <span
+                  style={{
+                    width: 36,
+                    height: 4,
+                    borderRadius: 999,
+                    backgroundColor: "var(--t-surface-divider)",
+                  }}
+                />
+                <button
+                  type="button"
+                  aria-label="Закрыть"
+                  onClick={() => phoneGate.onChange("")}
+                  className="absolute right-0 -top-0.5 inline-flex items-center justify-center rounded-full cursor-pointer"
+                  style={{
+                    width: 32,
+                    height: 32,
+                    backgroundColor: "var(--t-surface-form)",
+                    color: "var(--t-text-primary)",
+                    fontSize: 14,
+                  }}
+                >
+                  ✕
+                </button>
+              </div>
+
+              <div
+                className="flex items-center justify-center shrink-0"
+                style={{
+                  width: 48,
+                  height: 48,
+                  borderRadius: 14,
+                  backgroundColor: "var(--t-surface-form)",
+                  marginBottom: 14,
+                }}
+              >
+                <img src="/cjm/alert-red.svg" alt="" width={24} height={24} />
+              </div>
+
+              <h2
+                id="forma-not-client-title"
+                style={{
+                  fontSize: 20,
+                  fontWeight: "var(--t-title-weight)",
+                  color: "var(--t-text-primary)",
+                  margin: 0,
+                  lineHeight: 1.25,
+                }}
+              >
+                Счёт в Ozon Банке не найден
+              </h2>
+              <p
+                style={{
+                  fontSize: 14,
+                  lineHeight: 1.4,
+                  color: "var(--t-text-muted)",
+                  margin: "8px 0 22px",
+                }}
+              >
+                К номеру {formattedPhone} не привязан счёт. Выберите другой способ — товары в
+                корзине сохранятся.
+              </p>
+
+              <div className="flex flex-col" style={{ gap: 10 }}>
+                <PrimaryButton
+                  label={`Оплатить через СБП · ${formatMoney(payable)}`}
+                  state="default"
+                  loadingLabel=""
+                  onClick={onBack}
+                />
+                <button
+                  type="button"
+                  onClick={() => phoneGate.onChange("")}
+                  className="flex items-center justify-center cursor-pointer"
+                  style={{
+                    height: 50,
+                    borderRadius: "var(--t-radius-control)",
+                    backgroundColor: "var(--t-surface-form)",
+                    color: "var(--t-text-primary)",
+                    fontSize: 15,
+                    fontWeight: "var(--t-emphasis-weight)",
+                    border: "none",
+                  }}
+                >
+                  Ввести другой номер
+                </button>
+              </div>
+            </m.div>
+          </>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

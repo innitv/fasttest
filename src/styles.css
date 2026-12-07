@@ -185,6 +185,7 @@
   --bank-border: #e5e7e9;
   --bank-card-gradient-end: #0038b8;
   --bank-card-muted: #bfdeff;
+  --bank-category-pill: #fce7f3;
 
   /* Донорские значения. Два из них не проходят порог — см. блок enforced. */
   --bank-text-secondary: #6f7881;

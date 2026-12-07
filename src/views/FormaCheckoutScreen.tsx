@@ -45,12 +45,7 @@ export function FormaCheckoutScreen({
     tenant.payment_list.methods.find((m) => m.id === selectedMethod) ??
     tenant.payment_list.methods[0];
 
-  const isOzonSelected = activeMethod?.id === "ozon";
-  const ctaLabel = isOzonSelected
-    ? tenant.cta.include_amount
-      ? `Продолжить · ${formatMoney(payable)}`
-      : "Продолжить"
-    : resolveCtaLabel(tenant.cta.label, tenant.cta.include_amount, payable);
+  const ctaLabel = resolveCtaLabel(tenant.cta.label, tenant.cta.include_amount, payable);
 
   return (
     <div
@@ -443,9 +438,7 @@ export function FormaCheckoutScreen({
           className="text-center"
           style={{ fontSize: 11, color: "var(--t-text-muted)", margin: 0 }}
         >
-          {isOzonSelected
-            ? "Нажимая «Продолжить», вы перейдёте к проверке номера"
-            : "Нажимая «Оплатить», вы соглашаетесь с условиями возврата"}
+          Нажимая «Оплатить», вы соглашаетесь с условиями возврата
         </p>
       </footer>
 

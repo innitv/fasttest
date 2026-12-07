@@ -170,30 +170,21 @@ export function PushBanner({
         onKeyDown={(event) => {
           if (event.key === "Escape") dismiss();
         }}
-        className="absolute flex text-left"
+        className="absolute flex items-center text-left"
         style={{
           pointerEvents: "auto",
           left: "var(--bank-push-inset)",
           right: "var(--bank-push-inset)",
-          // Отступ от верхней кромки КОЛОНКИ. Безопасная зона устройства
-          // (вырез, строка статуса) уже вычтена отступом самой колонки в
-          // `PhoneFrame`, поэтому второй раз `env(safe-area-inset-top)` здесь
-          // не прибавляется — иначе баннер отъедет вниз на двойной инсет.
           top: "var(--bank-push-top)",
           minHeight: "var(--bank-push-min-h)",
-          padding: "var(--bank-push-pad)",
+          padding: "12px 16px 12px 14px",
           gap: "12px",
           borderRadius: "var(--bank-radius-push)",
-          // Материал системного уведомления: размытие ПЛЮС насыщение. Без
-          // saturate подложка сереет, и баннер читается белой плашкой, а не
-          // стеклом поверх экрана (HIG, Materials).
-          background: "rgba(252,252,254,0.82)",
-          backdropFilter: "blur(28px) saturate(180%)",
-          WebkitBackdropFilter: "blur(28px) saturate(180%)",
-          // Единственная тень во всём наборе экранов банка: у уведомления
-          // iOS она есть, без неё баннер сливается с экраном подрядчика.
-          boxShadow: "0 8px 24px rgba(0,0,0,0.16)",
-          border: "none",
+          background: "rgba(255, 255, 255, 0.94)",
+          backdropFilter: "blur(24px) saturate(180%)",
+          WebkitBackdropFilter: "blur(24px) saturate(180%)",
+          boxShadow: "0 10px 24px rgba(0, 0, 0, 0.16)",
+          border: "1px solid rgba(18, 18, 18, 0.08)",
           outline: autoFocused ? "none" : undefined,
           cursor: "pointer",
         }}
@@ -217,18 +208,28 @@ export function PushBanner({
           <BankAppIcon />
         )}
 
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span
-            className="flex items-baseline justify-between"
-            style={{
-              gap: "8px",
-              fontSize: "13px",
-              fontWeight: 400,
-              color: "var(--bank-text-secondary)",
-            }}
-          >
-            <span style={{ whiteSpace: "nowrap" }}>{appName ?? COPY["push.app"]}</span>
-            <span data-testid="push-time" style={{ whiteSpace: "nowrap" }}>
+        <span className="flex min-w-0 flex-1 flex-col" style={{ gap: "2px" }}>
+          <span className="flex items-center justify-between" style={{ gap: "8px" }}>
+            <span
+              style={{
+                fontSize: "14px",
+                fontWeight: 600,
+                lineHeight: 1.25,
+                color: "var(--bank-text-primary)",
+                whiteSpace: "nowrap",
+              }}
+            >
+              {appName ?? COPY["push.app"]}
+            </span>
+            <span
+              data-testid="push-time"
+              style={{
+                fontSize: "12px",
+                fontWeight: 400,
+                color: "var(--bank-text-secondary)",
+                whiteSpace: "nowrap",
+              }}
+            >
               {COPY["push.time"]}
             </span>
           </span>
@@ -236,25 +237,21 @@ export function PushBanner({
           <span
             data-testid="push-title"
             style={{
-              marginTop: "2px",
-              fontSize: "15px",
-              fontWeight: 600,
+              fontSize: "13px",
+              fontWeight: 400,
+              lineHeight: "17px",
               color: "var(--bank-text-primary)",
-              whiteSpace: "nowrap",
-              overflow: "hidden",
-              textOverflow: "ellipsis",
             }}
           >
-            {title ?? BANK_COPY.pushTitle(amount)}
+            {title ?? `Подтвердите оплату ${amount} в ${merchant}.`}
           </span>
 
-          {/* Усечение бьёт по мерчанту, не по сумме: сумма стоит
-              в заголовке и повторяется на трёх экранах ниже. */}
           <span
             data-testid="push-body"
             style={{
-              fontSize: "15px",
+              fontSize: "13px",
               fontWeight: 400,
+              lineHeight: "17px",
               color: "var(--bank-text-primary)",
               display: "-webkit-box",
               WebkitBoxOrient: "vertical",
@@ -262,7 +259,7 @@ export function PushBanner({
               overflow: "hidden",
             }}
           >
-            {body ?? BANK_COPY.pushBody(merchant)}
+            {body ?? `Нажмите, чтобы открыть ${COPY["push.app"]}`}
           </span>
         </span>
       </m.button>

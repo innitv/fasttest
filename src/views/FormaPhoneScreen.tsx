@@ -1,9 +1,10 @@
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, m } from "framer-motion";
 
-import { PhoneGateBlock } from "@demo/components/PhoneGateBlock";
 import { PrimaryButton, type ButtonState } from "@demo/components/PrimaryButton";
-import { formatMoney } from "@demo/content/copy";
-import { formatPhoneMask } from "@demo/lib/phone";
+import { COPY, formatMoney } from "@demo/content/copy";
+import { formatPhoneMask, normalizePhoneDigits } from "@demo/lib/phone";
+import { focusWithoutScroll } from "@demo/lib/scroll-safety";
 import type { TenantConfig } from "@demo/theme/tenant.schema";
 import type { PhoneGateSlot } from "./screen-props";
 import { SHEET_OVERLAY_SPEC, SHEET_SCRIM_SPEC } from "./stage-motion";
@@ -21,11 +22,6 @@ interface Props {
 
 /**
  * Второй экран для `forma_checkout` (`ozon_rail` — макет Figma 69:191 + 81:250).
- *
- * Отделяет оформление заказа от проверки номера Ozon Банка:
- * - пустое / неполное поле подсвечивается инлайн в `PhoneGateBlock`;
- * - `not_client` (`9990000000`) открывает шторку «Счёт в Ozon Банке не найден»;
- * - пуш-уведомление приходит поверх этого экрана.
  */
 export function FormaPhoneScreen({
   tenant,
@@ -38,14 +34,33 @@ export function FormaPhoneScreen({
   amountKopecks,
 }: Props) {
   const { content } = tenant;
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [focused, setFocused] = useState(false);
   const payable = amountKopecks ?? content.totals.sum - content.totals.discount;
   const ctaLabel = tenant.cta.include_amount
     ? `Продолжить · ${formatMoney(payable)}`
     : "Продолжить";
-  const notClientOpen = phoneGate?.error === "not_client";
-  const formattedPhone = phoneGate?.digits
-    ? `+7 ${formatPhoneMask(phoneGate.digits)}`
+
+  const error = phoneGate?.error ?? null;
+  const inlineError = error === "empty" || error === "incomplete";
+  const notClientOpen = error === "not_client";
+  const digits = phoneGate?.digits ?? "";
+  const formattedPhone = digits
+    ? `+7 ${formatPhoneMask(digits)}`
     : "+7 (999) 000-00-00";
+
+  useEffect(() => {
+    if (phoneGate && phoneGate.focusSignal > 0) {
+      focusWithoutScroll(inputRef.current);
+    }
+  }, [phoneGate]);
+
+  const hintText =
+    error === "empty"
+      ? COPY["phone.error.empty"]
+      : error === "incomplete"
+        ? COPY["phone.error.incomplete"]
+        : "Списание только после подтверждения в банке";
 
   return (
     <div
@@ -56,7 +71,7 @@ export function FormaPhoneScreen({
         fontFamily: "var(--t-font-family)",
       }}
     >
-      {/* Шапка: круглая кнопка назад + «Оплата по телефону» */}
+      {/* Шапка: круглая кнопка назад + «Оплата по номеру» */}
       <header
         className="flex items-center justify-between shrink-0"
         style={{ height: 48, padding: "0 var(--t-page-padding)" }}
@@ -81,26 +96,26 @@ export function FormaPhoneScreen({
         <h1
           data-testid="page-title"
           style={{
-            fontSize: "var(--t-font-h1)",
-            fontWeight: "var(--t-title-weight)",
+            fontSize: 16,
+            fontWeight: "var(--t-emphasis-weight)",
             margin: 0,
           }}
         >
-          Оплата по телефону
+          Оплата по номеру
         </h1>
         <span style={{ width: 36 }} />
       </header>
 
-      {/* Контент: карточка банка + карточка ввода номера */}
+      {/* Контент: карточка банка + карточка ввода номера (макет 69:191) */}
       <div
         data-testid="scroll-container"
         className="no-scrollbar relative flex-1 min-h-0 overflow-y-auto flex flex-col"
         style={{
-          padding: "8px var(--t-page-padding) 16px",
-          gap: "var(--t-block-gap)",
+          padding: "12px var(--t-page-padding) 16px",
+          gap: 12,
         }}
       >
-        {/* Карточка контекста банка */}
+        {/* Карточка контекста банка (96:398) */}
         <div
           className="flex items-center shrink-0"
           style={{
@@ -108,7 +123,7 @@ export function FormaPhoneScreen({
             padding: "0 14px",
             gap: 12,
             backgroundColor: "var(--t-surface-card)",
-            borderRadius: "var(--t-radius-card)",
+            borderRadius: 18,
           }}
         >
           <img
@@ -142,16 +157,120 @@ export function FormaPhoneScreen({
           </div>
         </div>
 
-        {/* Карточка ввода номера телефона */}
+        {/* Карточка ввода номера телефона (96:405) */}
         {phoneGate && (
           <div
+            data-testid="phone-gate"
+            className="flex flex-col shrink-0"
             style={{
               backgroundColor: "var(--t-surface-card)",
-              borderRadius: "var(--t-radius-card)",
+              borderRadius: 18,
               padding: "14px 16px",
+              gap: 8,
             }}
           >
-            <PhoneGateBlock {...phoneGate} autoReveal={false} look="card" />
+            <label
+              htmlFor="phone-input"
+              style={{
+                fontSize: 13,
+                fontWeight: "var(--t-emphasis-weight)",
+                color: "var(--t-text-muted)",
+              }}
+            >
+              Номер телефона в Ozon Банке
+            </label>
+
+            <div
+              data-testid="phone-field"
+              className="flex items-center justify-between"
+              style={{
+                height: 48,
+                padding: "0 12px 0 14px",
+                borderRadius: 12,
+                backgroundColor: "var(--t-surface-form)",
+                border: inlineError
+                  ? "1.5px solid var(--t-surface-field-error)"
+                  : focused
+                    ? "1.5px solid var(--t-focus-ring)"
+                    : "1.5px solid transparent",
+                gap: 6,
+              }}
+            >
+              <span
+                aria-hidden="true"
+                style={{
+                  fontSize: 17,
+                  fontWeight: "var(--t-emphasis-weight)",
+                  color: "var(--t-text-primary)",
+                }}
+              >
+                +7
+              </span>
+              <input
+                ref={inputRef}
+                id="phone-input"
+                data-testid="phone-input"
+                type="text"
+                inputMode="tel"
+                enterKeyHint="done"
+                autoComplete="off"
+                readOnly={phoneGate.checking}
+                value={formatPhoneMask(digits)}
+                placeholder="(999) 000-00-00"
+                aria-label="Номер телефона в Ozon Банке"
+                aria-describedby="phone-message"
+                aria-invalid={error ? true : undefined}
+                onChange={(e) => phoneGate.onChange(normalizePhoneDigits(e.target.value))}
+                onFocus={() => setFocused(true)}
+                onBlur={() => setFocused(false)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    phoneGate.onSubmit();
+                  }
+                }}
+                className="min-w-0 flex-1 bg-transparent tabular-nums"
+                style={{
+                  fontSize: 17,
+                  fontWeight: "var(--t-emphasis-weight)",
+                  color: "var(--t-text-primary)",
+                  border: "none",
+                  outline: "none",
+                }}
+              />
+              {digits.length > 0 && !phoneGate.checking && (
+                <button
+                  type="button"
+                  aria-label="Очистить номер"
+                  onClick={() => {
+                    phoneGate.onChange("");
+                    focusWithoutScroll(inputRef.current);
+                  }}
+                  className="inline-flex items-center justify-center rounded-full shrink-0 cursor-pointer"
+                  style={{
+                    width: 24,
+                    height: 24,
+                    backgroundColor: "var(--t-surface-divider)",
+                    color: "var(--t-text-muted)",
+                    fontSize: 11,
+                    border: "none",
+                  }}
+                >
+                  ✕
+                </button>
+              )}
+            </div>
+
+            <span
+              id="phone-message"
+              role={inlineError ? "alert" : undefined}
+              style={{
+                fontSize: 12,
+                color: inlineError ? "var(--t-surface-field-error)" : "var(--t-text-muted)",
+              }}
+            >
+              {hintText}
+            </span>
           </div>
         )}
 
@@ -229,11 +348,8 @@ export function FormaPhoneScreen({
                 />
               </div>
 
-              {/* Бейдж ошибки слева (top: 28) и кнопка закрытия справа (top: 24) */}
-              <div
-                className="flex items-start justify-between"
-                style={{ marginTop: 14 }}
-              >
+              {/* Бейдж ошибки слева и кнопка закрытия справа */}
+              <div className="flex items-start justify-between" style={{ marginTop: 14 }}>
                 <div
                   className="flex items-center justify-center shrink-0"
                   style={{

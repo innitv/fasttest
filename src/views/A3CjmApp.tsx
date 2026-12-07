@@ -161,7 +161,7 @@ export function A3CjmApp() {
 
   useEffect(() => {
     let cancelled = false;
-    loadTenant("forma").then((loaded) => {
+    loadTenant("?tenant=forma").then((loaded) => {
       if (!cancelled) setBaseTenant(loaded.theme.tenant);
     });
     return () => {

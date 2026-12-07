@@ -16,12 +16,15 @@ interface Props {
   ctaSentLabel: string;
   onCta: () => void;
   onBack: () => void;
+  onOpenBank?: () => void;
+  onEditPhone?: () => void;
+  onResendPush?: () => void;
   phoneGate: PhoneGateSlot | null;
   amountKopecks?: number;
 }
 
 /**
- * Второй экран для `forma_checkout` (`ozon_rail` — макет Figma 69:191 + 81:250).
+ * Второй экран для `forma_checkout` (`ozon_rail` — макет Figma 69:191 + 69:263 + 81:250).
  */
 export function FormaPhoneScreen({
   tenant,
@@ -30,17 +33,22 @@ export function FormaPhoneScreen({
   ctaSentLabel,
   onCta,
   onBack,
+  onOpenBank,
+  onEditPhone,
+  onResendPush,
   phoneGate,
   amountKopecks,
 }: Props) {
   const { content } = tenant;
   const inputRef = useRef<HTMLInputElement>(null);
   const [focused, setFocused] = useState(false);
+  const [resendSec, setResendSec] = useState(25);
   const payable = amountKopecks ?? content.totals.sum - content.totals.discount;
   const ctaLabel = tenant.cta.include_amount
     ? `Продолжить · ${formatMoney(payable)}`
     : "Продолжить";
 
+  const pushSent = ctaState === "sent";
   const error = phoneGate?.error ?? null;
   const inlineError = error === "empty" || error === "incomplete";
   const notClientOpen = error === "not_client";
@@ -54,6 +62,17 @@ export function FormaPhoneScreen({
       focusWithoutScroll(inputRef.current);
     }
   }, [phoneGate]);
+
+  useEffect(() => {
+    if (!pushSent) {
+      setResendSec(25);
+      return;
+    }
+    const id = window.setInterval(() => {
+      setResendSec((s) => (s > 0 ? s - 1 : 0));
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [pushSent]);
 
   const hintText =
     error === "empty"
@@ -106,7 +125,7 @@ export function FormaPhoneScreen({
         <span style={{ width: 36 }} />
       </header>
 
-      {/* Контент: карточка банка + карточка ввода номера (макет 69:191) */}
+      {/* Контент: карточка банка + карточка ввода/подтверждения + статус пуша */}
       <div
         data-testid="scroll-container"
         className="no-scrollbar relative flex-1 min-h-0 overflow-y-auto flex flex-col"
@@ -115,7 +134,7 @@ export function FormaPhoneScreen({
           gap: 12,
         }}
       >
-        {/* Карточка контекста банка (96:398) */}
+        {/* Карточка контекста банка (96:398 / 106:155) */}
         <div
           className="flex items-center shrink-0"
           style={{
@@ -152,12 +171,14 @@ export function FormaPhoneScreen({
                 color: "var(--t-text-muted)",
               }}
             >
-              Подтверждение в приложении банка
+              {pushSent
+                ? `Счёт на ${formatMoney(payable)} отправлен`
+                : "Подтверждение в приложении банка"}
             </span>
           </div>
         </div>
 
-        {/* Карточка ввода номера телефона (96:405) */}
+        {/* Карточка номера телефона (ввод 96:405 или подтверждён 106:162) */}
         {phoneGate && (
           <div
             data-testid="phone-gate"
@@ -166,142 +187,291 @@ export function FormaPhoneScreen({
               backgroundColor: "var(--t-surface-card)",
               borderRadius: 18,
               padding: "14px 16px",
-              gap: 8,
+              gap: pushSent ? 10 : 8,
             }}
           >
-            <label
-              htmlFor="phone-input"
-              style={{
-                fontSize: 13,
-                fontWeight: "var(--t-emphasis-weight)",
-                color: "var(--t-text-muted)",
-              }}
-            >
-              Номер телефона в Ozon Банке
-            </label>
-
-            <div
-              data-testid="phone-field"
-              className="flex items-center justify-between"
-              style={{
-                height: 48,
-                padding: "0 12px 0 14px",
-                borderRadius: 12,
-                backgroundColor: "var(--t-surface-form)",
-                border: inlineError
-                  ? "1.5px solid var(--t-surface-field-error)"
-                  : focused
-                    ? "1.5px solid var(--t-focus-ring)"
-                    : "1.5px solid transparent",
-                gap: 6,
-              }}
-            >
-              <span
-                aria-hidden="true"
+            <div className="flex items-center justify-between">
+              <label
+                htmlFor={pushSent ? undefined : "phone-input"}
                 style={{
-                  fontSize: 17,
+                  fontSize: 13,
                   fontWeight: "var(--t-emphasis-weight)",
-                  color: "var(--t-text-primary)",
+                  color: "var(--t-text-muted)",
                 }}
               >
-                +7
-              </span>
-              <input
-                ref={inputRef}
-                id="phone-input"
-                data-testid="phone-input"
-                type="text"
-                inputMode="tel"
-                enterKeyHint="done"
-                autoComplete="off"
-                readOnly={phoneGate.checking}
-                value={formatPhoneMask(digits)}
-                placeholder="(999) 000-00-00"
-                aria-label="Номер телефона в Ozon Банке"
-                aria-describedby="phone-message"
-                aria-invalid={error ? true : undefined}
-                onChange={(e) => phoneGate.onChange(normalizePhoneDigits(e.target.value))}
-                onFocus={() => setFocused(true)}
-                onBlur={() => setFocused(false)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault();
-                    phoneGate.onSubmit();
-                  }
-                }}
-                className="min-w-0 flex-1 bg-transparent tabular-nums"
-                style={{
-                  fontSize: 17,
-                  fontWeight: "var(--t-emphasis-weight)",
-                  color: "var(--t-text-primary)",
-                  border: "none",
-                  outline: "none",
-                }}
-              />
-              {digits.length > 0 && !phoneGate.checking && (
+                Номер телефона в Ozon Банке
+              </label>
+              {pushSent && onEditPhone && (
                 <button
                   type="button"
-                  aria-label="Очистить номер"
-                  onClick={() => {
-                    phoneGate.onChange("");
-                    focusWithoutScroll(inputRef.current);
-                  }}
-                  className="inline-flex items-center justify-center rounded-full shrink-0 cursor-pointer"
+                  onClick={onEditPhone}
+                  className="cursor-pointer"
                   style={{
-                    width: 24,
-                    height: 24,
-                    backgroundColor: "var(--t-surface-divider)",
-                    color: "var(--t-text-muted)",
-                    fontSize: 11,
+                    fontSize: 13,
+                    fontWeight: "var(--t-emphasis-weight)",
+                    color: "var(--t-text-primary)",
+                    background: "none",
                     border: "none",
+                    padding: 0,
                   }}
                 >
-                  ✕
+                  Изменить
                 </button>
               )}
             </div>
 
-            <span
-              id="phone-message"
-              role={inlineError ? "alert" : undefined}
+            {pushSent ? (
+              <div
+                data-testid="phone-confirmed-value"
+                className="flex items-center justify-between"
+                style={{
+                  height: 46,
+                  padding: "0 12px 0 14px",
+                  borderRadius: 12,
+                  backgroundColor: "var(--t-surface-form)",
+                }}
+              >
+                <span
+                  className="tabular-nums"
+                  style={{
+                    fontSize: 16,
+                    fontWeight: "var(--t-emphasis-weight)",
+                    color: "var(--t-text-primary)",
+                  }}
+                >
+                  {formattedPhone}
+                </span>
+                <img src="/cjm/lock.svg" alt="" width={16} height={16} />
+              </div>
+            ) : (
+              <>
+                <div
+                  data-testid="phone-field"
+                  className="flex items-center justify-between"
+                  style={{
+                    height: 48,
+                    padding: "0 12px 0 14px",
+                    borderRadius: 12,
+                    backgroundColor: "var(--t-surface-form)",
+                    border: inlineError
+                      ? "1.5px solid var(--t-surface-field-error)"
+                      : focused
+                        ? "1.5px solid var(--t-focus-ring)"
+                        : "1.5px solid transparent",
+                    gap: 6,
+                  }}
+                >
+                  <span
+                    aria-hidden="true"
+                    style={{
+                      fontSize: 17,
+                      fontWeight: "var(--t-emphasis-weight)",
+                      color: "var(--t-text-primary)",
+                    }}
+                  >
+                    +7
+                  </span>
+                  <input
+                    ref={inputRef}
+                    id="phone-input"
+                    data-testid="phone-input"
+                    type="text"
+                    inputMode="tel"
+                    enterKeyHint="done"
+                    autoComplete="off"
+                    readOnly={phoneGate.checking}
+                    value={formatPhoneMask(digits)}
+                    placeholder="(999) 000-00-00"
+                    aria-label="Номер телефона в Ozon Банке"
+                    aria-describedby="phone-message"
+                    aria-invalid={error ? true : undefined}
+                    onChange={(e) => phoneGate.onChange(normalizePhoneDigits(e.target.value))}
+                    onFocus={() => setFocused(true)}
+                    onBlur={() => setFocused(false)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        phoneGate.onSubmit();
+                      }
+                    }}
+                    className="min-w-0 flex-1 bg-transparent tabular-nums"
+                    style={{
+                      fontSize: 17,
+                      fontWeight: "var(--t-emphasis-weight)",
+                      color: "var(--t-text-primary)",
+                      border: "none",
+                      outline: "none",
+                    }}
+                  />
+                  {digits.length > 0 && !phoneGate.checking && (
+                    <button
+                      type="button"
+                      aria-label="Очистить номер"
+                      onClick={() => {
+                        phoneGate.onChange("");
+                        focusWithoutScroll(inputRef.current);
+                      }}
+                      className="inline-flex items-center justify-center rounded-full shrink-0 cursor-pointer"
+                      style={{
+                        width: 24,
+                        height: 24,
+                        backgroundColor: "var(--t-surface-divider)",
+                        color: "var(--t-text-muted)",
+                        fontSize: 11,
+                        border: "none",
+                      }}
+                    >
+                      ✕
+                    </button>
+                  )}
+                </div>
+
+                <span
+                  id="phone-message"
+                  role={inlineError ? "alert" : undefined}
+                  style={{
+                    fontSize: 12,
+                    color: inlineError ? "var(--t-surface-field-error)" : "var(--t-text-muted)",
+                  }}
+                >
+                  {hintText}
+                </span>
+              </>
+            )}
+          </div>
+        )}
+
+        {/* Статус «Пуш отправлен в Ozon Банк» (106:171) + «Оплатить другим способом» (114:116) */}
+        {pushSent && (
+          <>
+            <div
+              data-testid="push-status-card"
+              className="flex flex-col shrink-0"
               style={{
-                fontSize: 12,
-                color: inlineError ? "var(--t-surface-field-error)" : "var(--t-text-muted)",
+                backgroundColor: "var(--t-surface-card)",
+                borderRadius: 18,
+                padding: "14px 16px",
+                gap: 6,
               }}
             >
-              {hintText}
-            </span>
-          </div>
+              <div className="flex items-center" style={{ gap: 10 }}>
+                <span
+                  aria-hidden="true"
+                  className="inline-flex items-center justify-center rounded-full shrink-0"
+                  style={{
+                    width: 22,
+                    height: 22,
+                    backgroundColor: "rgba(22, 163, 74, 0.14)",
+                    color: "var(--t-surface-positive)",
+                    fontSize: 12,
+                    fontWeight: 700,
+                  }}
+                >
+                  ✓
+                </span>
+                <span
+                  style={{
+                    fontSize: 14,
+                    fontWeight: "var(--t-emphasis-weight)",
+                    color: "var(--t-text-primary)",
+                  }}
+                >
+                  Пуш отправлен в Ozon Банк
+                </span>
+              </div>
+              <p
+                style={{
+                  fontSize: 12,
+                  lineHeight: 1.4,
+                  color: "var(--t-text-muted)",
+                  margin: 0,
+                }}
+              >
+                Нажмите на уведомление сверху или откройте приложение банка, чтобы подтвердить
+                оплату.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={onBack}
+              className="flex items-center justify-center shrink-0 cursor-pointer"
+              style={{
+                height: 46,
+                borderRadius: 16,
+                background: "transparent",
+                border: "none",
+                color: "var(--t-text-primary)",
+                fontSize: 14,
+                fontWeight: "var(--t-emphasis-weight)",
+              }}
+            >
+              Оплатить другим способом
+            </button>
+          </>
         )}
 
         <div className="flex-1 min-h-4" />
 
-        {/* Кнопки действия */}
-        <div className="flex flex-col gap-2 shrink-0" style={{ paddingBottom: 8 }}>
-          <PrimaryButton
-            label={ctaLabel}
-            state={ctaState}
-            loadingLabel={ctaLoadingLabel}
-            sentLabel={ctaSentLabel}
-            onClick={onCta}
-          />
-          <button
-            type="button"
-            onClick={onBack}
-            className="flex items-center justify-center cursor-pointer"
-            style={{
-              height: 44,
-              borderRadius: 999,
-              background: "transparent",
-              border: "none",
-              color: "var(--t-text-primary)",
-              fontSize: 14,
-              fontWeight: "var(--t-emphasis-weight)",
-            }}
-          >
-            Выбрать другой способ оплаты
-          </button>
-        </div>
+        {/* Нижние кнопки: до пуша — Продолжить + Выбрать другой способ; после — Открыть Ozon Банк + Повтор */}
+        {pushSent ? (
+          <div className="flex flex-col shrink-0" style={{ gap: 10, paddingBottom: 8 }}>
+            <PrimaryButton
+              label="Открыть Ozon Банк"
+              state="default"
+              loadingLabel=""
+              onClick={() => onOpenBank?.()}
+            />
+            <button
+              type="button"
+              disabled={resendSec > 0}
+              onClick={() => {
+                setResendSec(25);
+                onResendPush?.();
+              }}
+              className="flex items-center justify-center cursor-pointer disabled:cursor-default"
+              style={{
+                height: 50,
+                borderRadius: 999,
+                backgroundColor: "var(--t-surface-form)",
+                color: resendSec > 0 ? "var(--t-text-muted)" : "var(--t-text-primary)",
+                fontSize: 16,
+                fontWeight: "var(--t-emphasis-weight)",
+                border: "none",
+              }}
+            >
+              {resendSec > 0
+                ? `Отправить пуш повторно (0:${String(resendSec).padStart(2, "0")})`
+                : "Отправить пуш повторно"}
+            </button>
+          </div>
+        ) : (
+          <div className="flex flex-col gap-2 shrink-0" style={{ paddingBottom: 8 }}>
+            <PrimaryButton
+              label={ctaLabel}
+              state={ctaState}
+              loadingLabel={ctaLoadingLabel}
+              sentLabel={ctaSentLabel}
+              onClick={onCta}
+            />
+            <button
+              type="button"
+              onClick={onBack}
+              className="flex items-center justify-center cursor-pointer"
+              style={{
+                height: 44,
+                borderRadius: 999,
+                background: "transparent",
+                border: "none",
+                color: "var(--t-text-primary)",
+                fontSize: 14,
+                fontWeight: "var(--t-emphasis-weight)",
+              }}
+            >
+              Выбрать другой способ оплаты
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Шторка ошибки «Счёт в Ozon Банке не найден» (макет Figma 81:250) */}
@@ -336,7 +506,6 @@ export function FormaPhoneScreen({
                 padding: "10px 20px calc(24px + env(safe-area-inset-bottom, 0px))",
               }}
             >
-              {/* Хэндл по центру */}
               <div className="flex justify-center">
                 <span
                   style={{
@@ -348,7 +517,6 @@ export function FormaPhoneScreen({
                 />
               </div>
 
-              {/* Бейдж ошибки слева и кнопка закрытия справа */}
               <div className="flex items-start justify-between" style={{ marginTop: 14 }}>
                 <img
                   src="/cjm/alert-red.svg"

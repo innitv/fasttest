@@ -346,6 +346,20 @@ export function ScreenHost({
     setCtaState("default");
   }, [tenant.archetype]);
 
+  const handleEditPhone = useCallback(() => {
+    clearTimers();
+    setStage("ozon_rail");
+    setCtaState("default");
+    setPhoneError(null);
+  }, [clearTimers]);
+
+  const handleResendPush = useCallback(() => {
+    clearTimers();
+    setCtaState("sent");
+    setStage("ozon_rail");
+    later(() => setStage("push"), timings.push_delay_ms);
+  }, [clearTimers, later, timings.push_delay_ms]);
+
   const handlePhoneChange = useCallback((digits: string) => {
     setPhoneDigits(digits);
     // Ошибка снимается по первому изменению значения — не по blur и не по
@@ -630,6 +644,9 @@ export function ScreenHost({
           ctaSentLabel={ctaSentLabel}
           onCta={handleCta}
           onBack={handleOzonRailBack}
+          onOpenBank={handlePushOpen}
+          onEditPhone={handleEditPhone}
+          onResendPush={handleResendPush}
           phoneGate={phoneGateSlot}
           amountKopecks={payload.amountKopecks}
         />

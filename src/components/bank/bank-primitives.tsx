@@ -11,11 +11,13 @@ export function CloseCircleButton({
   onClick,
   diameter = "var(--bank-close-d)",
   testId = "bank-close",
+  tone = "light",
 }: {
   label: string;
   onClick: () => void;
   diameter?: string;
   testId?: string;
+  tone?: "light" | "dark";
 }) {
   return (
     <button
@@ -33,7 +35,7 @@ export function CloseCircleButton({
         border: "none",
         padding: 0,
         cursor: "pointer",
-        color: "var(--bank-on-primary)",
+        color: tone === "dark" ? "var(--bank-text-secondary)" : "var(--bank-on-primary)",
       }}
     >
       <span
@@ -43,7 +45,8 @@ export function CloseCircleButton({
           width: diameter,
           height: diameter,
           borderRadius: "9999px",
-          background: "var(--bank-overlay-white-32)",
+          background:
+            tone === "dark" ? "var(--bank-surface-muted)" : "var(--bank-overlay-white-32)",
         }}
       >
         <svg width="14" height="14" viewBox="0 0 14 14" fill="none">

@@ -338,13 +338,15 @@ export function ScreenHost({
    * (список сигналов зафиксирован в screens.md → analytics_test_hooks).
    */
   const handleOzonRailBack = useCallback(() => {
+    clearTimers();
+    setPhoneChecking(false);
     setStage("contractor");
     // Навигационная модель: на экране подписки нет выбранного способа,
     // а на двухшаговом чекауте FORMA оставляем выбранный «Ozon Банк».
     setSelected(tenant.archetype === "forma_checkout" ? OZON_METHOD_ID : null);
     setPhoneError(null);
     setCtaState("default");
-  }, [tenant.archetype]);
+  }, [clearTimers, tenant.archetype]);
 
   const handleEditPhone = useCallback(() => {
     clearTimers();
@@ -456,6 +458,7 @@ export function ScreenHost({
     notClientDigits,
     phoneGate.check_ms,
     isOzonPayment,
+    stage,
     timings.push_delay_ms,
     tenant.tenant_id,
     tenant.archetype,
@@ -488,13 +491,20 @@ export function ScreenHost({
 
   /** Свайп вверх: пуш уходит, пользователь остаётся у подрядчика. */
   const handlePushDismiss = useCallback(() => {
+    if (tenant.archetype === "forma_checkout") {
+      setStage("ozon_rail");
+      track("handoff_returned", { ...base, method_id: selected });
+      return;
+    }
+    clearTimers();
+    setPhoneChecking(false);
     setStage("contractor");
     setCtaState("default");
     // Архетип B: возврат к экрану подписки, где выбор заменён навигацией.
     if (tenant.archetype === "subscription_payment") setSelected(null);
     track("handoff_returned", { ...base, method_id: selected });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selected, tenant.tenant_id, tenant.archetype]);
+  }, [clearTimers, selected, tenant.tenant_id, tenant.archetype]);
 
   // ── Шаг 4: оплата в банке ──────────────────────────────────────────
   const handlePay = useCallback(() => {
@@ -513,6 +523,7 @@ export function ScreenHost({
   const handleCancel = useCallback(() => {
     clearTimers();
     setBankLoading(false);
+    setPhoneChecking(false);
     setStage("contractor");
     setCtaState("default");
     track("bank_payment_cancelled", { ...base, method_id: OZON_METHOD_ID });

@@ -212,12 +212,13 @@ export function FormaPhoneScreen({
               className="absolute inset-x-0 bottom-0 z-40 flex flex-col"
               style={{
                 backgroundColor: "var(--t-surface-card)",
-                borderTopLeftRadius: "var(--t-radius-card)",
-                borderTopRightRadius: "var(--t-radius-card)",
+                borderTopLeftRadius: 24,
+                borderTopRightRadius: 24,
                 padding: "10px 20px calc(24px + env(safe-area-inset-bottom, 0px))",
               }}
             >
-              <div className="relative flex justify-center" style={{ marginBottom: 14 }}>
+              {/* Хэндл по центру */}
+              <div className="flex justify-center">
                 <span
                   style={{
                     width: 36,
@@ -226,34 +227,41 @@ export function FormaPhoneScreen({
                     backgroundColor: "var(--t-surface-divider)",
                   }}
                 />
+              </div>
+
+              {/* Бейдж ошибки слева (top: 28) и кнопка закрытия справа (top: 24) */}
+              <div
+                className="flex items-start justify-between"
+                style={{ marginTop: 14 }}
+              >
+                <div
+                  className="flex items-center justify-center shrink-0"
+                  style={{
+                    width: 48,
+                    height: 48,
+                    borderRadius: 14,
+                    backgroundColor: "rgba(220, 38, 38, 0.12)",
+                  }}
+                >
+                  <img src="/cjm/alert-red.svg" alt="" width={20} height={20} />
+                </div>
                 <button
                   type="button"
                   aria-label="Закрыть"
                   onClick={() => phoneGate.onChange("")}
-                  className="absolute right-0 -top-0.5 inline-flex items-center justify-center rounded-full cursor-pointer"
+                  className="inline-flex items-center justify-center rounded-full cursor-pointer"
                   style={{
+                    marginTop: -4,
                     width: 32,
                     height: 32,
                     backgroundColor: "var(--t-surface-form)",
                     color: "var(--t-text-primary)",
-                    fontSize: 14,
+                    fontSize: 13,
+                    border: "none",
                   }}
                 >
                   ✕
                 </button>
-              </div>
-
-              <div
-                className="flex items-center justify-center shrink-0"
-                style={{
-                  width: 48,
-                  height: 48,
-                  borderRadius: 14,
-                  backgroundColor: "var(--t-surface-form)",
-                  marginBottom: 14,
-                }}
-              >
-                <img src="/cjm/alert-red.svg" alt="" width={24} height={24} />
               </div>
 
               <h2
@@ -262,7 +270,7 @@ export function FormaPhoneScreen({
                   fontSize: 20,
                   fontWeight: "var(--t-title-weight)",
                   color: "var(--t-text-primary)",
-                  margin: 0,
+                  margin: "14px 0 0",
                   lineHeight: 1.25,
                 }}
               >
@@ -293,10 +301,10 @@ export function FormaPhoneScreen({
                   className="flex items-center justify-center cursor-pointer"
                   style={{
                     height: 50,
-                    borderRadius: "var(--t-radius-control)",
+                    borderRadius: 999,
                     backgroundColor: "var(--t-surface-form)",
                     color: "var(--t-text-primary)",
-                    fontSize: 15,
+                    fontSize: 16,
                     fontWeight: "var(--t-emphasis-weight)",
                     border: "none",
                   }}

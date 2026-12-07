@@ -146,14 +146,20 @@ export function PaidConfirmationScreen({
                       borderTopColor: "var(--t-text-primary)",
                     }}
                   />
-                  <img
-                    src="/cjm/ozon-bank.svg"
-                    alt=""
+                  <span
                     aria-hidden="true"
-                    width={44}
-                    height={44}
-                    style={{ width: 44, height: 44, display: "block" }}
-                  />
+                    className="flex items-center justify-center font-bold"
+                    style={{
+                      width: 44,
+                      height: 44,
+                      borderRadius: 12,
+                      backgroundColor: "var(--t-brand-primary)",
+                      color: "var(--t-brand-on)",
+                      fontSize: 18,
+                    }}
+                  >
+                    F
+                  </span>
                 </m.div>
               ) : (
                 <m.div

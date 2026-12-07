@@ -20,6 +20,8 @@ interface Props {
    * текстовый слот вместо снятого логотипа читается другим брендом.
    */
   logoSrc?: string | null;
+  /** Актуальная сумма с учётом выбранных опций/промокода на чекауте. */
+  amountKopecks?: number;
 }
 
 /**
@@ -44,13 +46,14 @@ export function OzonRailScreen({
   onBack,
   phoneGate,
   logoSrc = null,
+  amountKopecks,
 }: Props) {
   const { content } = tenant;
 
   const ctaLabel = resolveCtaLabel(
     tenant.cta.label,
     tenant.cta.include_amount,
-    content.totals.sum - content.totals.discount,
+    amountKopecks ?? content.totals.sum - content.totals.discount,
   );
 
   return (

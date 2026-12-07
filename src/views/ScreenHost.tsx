@@ -167,7 +167,8 @@ export function ScreenHost({
   const startStage: DemoStage =
     initialStage ??
     ((tenant.archetype === "subscription_payment" ||
-      tenant.archetype === "order_tracker") &&
+      tenant.archetype === "order_tracker" ||
+      tenant.archetype === "forma_checkout") &&
     ozonForced
       ? "ozon_rail"
       : // Тема с `demo.entry="home"` начинается на домашнем экране
@@ -334,11 +335,12 @@ export function ScreenHost({
    */
   const handleOzonRailBack = useCallback(() => {
     setStage("contractor");
-    // Навигационная модель: на экране подписки нет выбранного способа.
-    setSelected(null);
+    // Навигационная модель: на экране подписки нет выбранного способа,
+    // а на двухшаговом чекауте FORMA оставляем выбранный «Ozon Банк».
+    setSelected(tenant.archetype === "forma_checkout" ? OZON_METHOD_ID : null);
     setPhoneError(null);
     setCtaState("default");
-  }, []);
+  }, [tenant.archetype]);
 
   const handlePhoneChange = useCallback((digits: string) => {
     setPhoneDigits(digits);
@@ -361,7 +363,11 @@ export function ScreenHost({
      * на экране доставки способ оплаты не выбран в принципе, и без неё
      * кнопка упала бы в ветку «gate выключен» и увела бы прямо в push.
      */
-    if (tenant.archetype === "carrier_delivery" && stage === "contractor") {
+    if (
+      (tenant.archetype === "carrier_delivery" ||
+        (tenant.archetype === "forma_checkout" && isOzonPayment)) &&
+      stage === "contractor"
+    ) {
       setStage("ozon_rail");
       return;
     }
@@ -621,6 +627,7 @@ export function ScreenHost({
         onBack={handleOzonRailBack}
         logoSrc={tenant.content.header_logo}
         phoneGate={phoneGateSlot}
+        amountKopecks={payload.amountKopecks}
       />
     );
 
@@ -650,7 +657,8 @@ export function ScreenHost({
           // приходит НА НЕЁ. Без этой ветки подложкой вставала страница
           // заказа — пуш выглядел так, будто оплату закрыли и вернули
           // человека назад.
-          tenant.archetype === "order_tracker"
+          tenant.archetype === "order_tracker" ||
+          tenant.archetype === "forma_checkout"
         ? "ozon_rail"
         : "contractor";
   const pushOpen = stage === "push" || stage === "home_push";

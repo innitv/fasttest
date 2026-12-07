@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, m } from "framer-motion";
 
-import { PhoneGateBlock } from "@demo/components/PhoneGateBlock";
 import { PrimaryButton } from "@demo/components/PrimaryButton";
 import { formatMoney, resolveCtaLabel } from "@demo/content/copy";
 import { FORMA_STAGES } from "@demo/theme/forma-stages";
@@ -23,7 +22,6 @@ export function FormaCheckoutScreen({
   ctaLoadingLabel,
   ctaSentLabel,
   onCta,
-  phoneGate,
   onSelectAmount,
 }: ScreenProps) {
   const [sneakerQty, setSneakerQty] = useState(1);
@@ -47,7 +45,12 @@ export function FormaCheckoutScreen({
     tenant.payment_list.methods.find((m) => m.id === selectedMethod) ??
     tenant.payment_list.methods[0];
 
-  const ctaLabel = resolveCtaLabel(tenant.cta.label, tenant.cta.include_amount, payable);
+  const isOzonSelected = activeMethod?.id === "ozon";
+  const ctaLabel = isOzonSelected
+    ? tenant.cta.include_amount
+      ? `Продолжить · ${formatMoney(payable)}`
+      : "Продолжить"
+    : resolveCtaLabel(tenant.cta.label, tenant.cta.include_amount, payable);
 
   return (
     <div
@@ -341,27 +344,6 @@ export function FormaCheckoutScreen({
           </div>
         </button>
 
-        {/* Инлайн-проверка телефона на том же экране (рельсы PhoneGateBlock в карточке темы) */}
-        {phoneGate && phoneGate.expanded && (
-          <div
-            style={{
-              backgroundColor: "var(--t-surface-card)",
-              borderRadius: "var(--t-radius-card)",
-              padding: "12px 14px",
-            }}
-          >
-            <PhoneGateBlock
-              expanded={phoneGate.expanded}
-              digits={phoneGate.digits}
-              error={phoneGate.error}
-              checking={phoneGate.checking}
-              onChange={phoneGate.onChange}
-              onSubmit={phoneGate.onSubmit}
-              focusSignal={phoneGate.focusSignal}
-            />
-          </div>
-        )}
-
         {/* Блок 4 · Промокод */}
         <button
           type="button"
@@ -461,7 +443,9 @@ export function FormaCheckoutScreen({
           className="text-center"
           style={{ fontSize: 11, color: "var(--t-text-muted)", margin: 0 }}
         >
-          Нажимая «Оплатить», вы соглашаетесь с условиями возврата
+          {isOzonSelected
+            ? "Нажимая «Продолжить», вы перейдёте к проверке номера"
+            : "Нажимая «Оплатить», вы соглашаетесь с условиями возврата"}
         </p>
       </footer>
 

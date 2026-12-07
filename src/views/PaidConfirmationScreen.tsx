@@ -53,7 +53,7 @@ export function PaidConfirmationScreen({ tenant, payload, phoneDigits, onRestart
           fontFamily: "var(--t-font-family)",
         }}
       >
-        {/* Шапка: FORMA слева, Заказ #4821 по центру, крестик справа */}
+        {/* Шапка: FORMA слева, Заказ №4821 по центру, крестик справа */}
         <header
           className="relative flex items-center justify-between shrink-0"
           style={{ height: 48, padding: "0 var(--t-page-padding)" }}

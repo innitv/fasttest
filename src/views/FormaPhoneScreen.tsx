@@ -350,17 +350,13 @@ export function FormaPhoneScreen({
 
               {/* Бейдж ошибки слева и кнопка закрытия справа */}
               <div className="flex items-start justify-between" style={{ marginTop: 14 }}>
-                <div
-                  className="flex items-center justify-center shrink-0"
-                  style={{
-                    width: 48,
-                    height: 48,
-                    borderRadius: 14,
-                    backgroundColor: "rgba(220, 38, 38, 0.12)",
-                  }}
-                >
-                  <img src="/cjm/alert-red.svg" alt="" width={20} height={20} />
-                </div>
+                <img
+                  src="/cjm/alert-red.svg"
+                  alt=""
+                  width={48}
+                  height={48}
+                  style={{ width: 48, height: 48, flexShrink: 0, display: "block" }}
+                />
                 <button
                   type="button"
                   aria-label="Закрыть"

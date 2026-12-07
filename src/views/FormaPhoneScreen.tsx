@@ -1,0 +1,179 @@
+import { PhoneGateBlock } from "@demo/components/PhoneGateBlock";
+import { PrimaryButton, type ButtonState } from "@demo/components/PrimaryButton";
+import { formatMoney } from "@demo/content/copy";
+import type { TenantConfig } from "@demo/theme/tenant.schema";
+import type { PhoneGateSlot } from "./screen-props";
+
+interface Props {
+  tenant: TenantConfig;
+  ctaState: ButtonState;
+  ctaLoadingLabel: string;
+  ctaSentLabel: string;
+  onCta: () => void;
+  onBack: () => void;
+  phoneGate: PhoneGateSlot | null;
+  amountKopecks?: number;
+}
+
+/**
+ * Второй экран для `forma_checkout` (`ozon_rail` — макет Figma 69:191).
+ *
+ * Отделяет оформление заказа от проверки номера Ozon Банка:
+ * пуш-уведомление приходит поверх этого экрана.
+ */
+export function FormaPhoneScreen({
+  tenant,
+  ctaState,
+  ctaLoadingLabel,
+  ctaSentLabel,
+  onCta,
+  onBack,
+  phoneGate,
+  amountKopecks,
+}: Props) {
+  const { content } = tenant;
+  const payable = amountKopecks ?? content.totals.sum - content.totals.discount;
+  const ctaLabel = tenant.cta.include_amount
+    ? `Продолжить · ${formatMoney(payable)}`
+    : "Продолжить";
+
+  return (
+    <div
+      className="relative flex h-full w-full flex-col"
+      style={{
+        backgroundColor: "var(--t-surface-background)",
+        color: "var(--t-text-primary)",
+        fontFamily: "var(--t-font-family)",
+      }}
+    >
+      {/* Шапка: круглая кнопка назад + «Оплата по телефону» */}
+      <header
+        className="flex items-center justify-between shrink-0"
+        style={{ height: 48, padding: "0 var(--t-page-padding)" }}
+      >
+        <button
+          type="button"
+          data-testid="ozon-rail-back"
+          aria-label="Назад к оформлению заказа"
+          onClick={onBack}
+          className="inline-flex items-center justify-center rounded-full cursor-pointer"
+          style={{
+            width: 36,
+            height: 36,
+            backgroundColor: "var(--t-surface-card)",
+            border: "1px solid var(--t-surface-divider)",
+            color: "var(--t-text-primary)",
+            fontSize: 18,
+          }}
+        >
+          ‹
+        </button>
+        <h1
+          data-testid="page-title"
+          style={{
+            fontSize: "var(--t-font-h1)",
+            fontWeight: "var(--t-title-weight)",
+            margin: 0,
+          }}
+        >
+          Оплата по телефону
+        </h1>
+        <span style={{ width: 36 }} />
+      </header>
+
+      {/* Контент: карточка банка + карточка ввода номера */}
+      <div
+        data-testid="scroll-container"
+        className="no-scrollbar relative flex-1 min-h-0 overflow-y-auto flex flex-col"
+        style={{
+          padding: "8px var(--t-page-padding) 16px",
+          gap: "var(--t-block-gap)",
+        }}
+      >
+        {/* Карточка контекста банка */}
+        <div
+          className="flex items-center shrink-0"
+          style={{
+            height: 64,
+            padding: "0 14px",
+            gap: 12,
+            backgroundColor: "var(--t-surface-card)",
+            borderRadius: "var(--t-radius-card)",
+          }}
+        >
+          <img
+            src="/cjm/ozon-bank.svg"
+            alt=""
+            aria-hidden="true"
+            width={36}
+            height={36}
+            style={{ width: 36, height: 36, flexShrink: 0, display: "block" }}
+          />
+          <div className="flex min-w-0 flex-col" style={{ gap: 2 }}>
+            <span
+              className="truncate"
+              style={{
+                fontSize: 14,
+                fontWeight: "var(--t-emphasis-weight)",
+                color: "var(--t-text-primary)",
+              }}
+            >
+              A3 Pay · Ozon Банк
+            </span>
+            <span
+              className="truncate"
+              style={{
+                fontSize: 12,
+                color: "var(--t-text-muted)",
+              }}
+            >
+              Подтверждение в приложении банка
+            </span>
+          </div>
+        </div>
+
+        {/* Карточка ввода номера телефона */}
+        {phoneGate && (
+          <div
+            style={{
+              backgroundColor: "var(--t-surface-card)",
+              borderRadius: "var(--t-radius-card)",
+              padding: "14px 16px",
+            }}
+          >
+            <PhoneGateBlock {...phoneGate} autoReveal={false} />
+          </div>
+        )}
+
+        <div className="flex-1 min-h-4" />
+
+        {/* Кнопки действия */}
+        <div className="flex flex-col gap-2 shrink-0" style={{ paddingBottom: 8 }}>
+          <PrimaryButton
+            label={ctaLabel}
+            state={ctaState}
+            loadingLabel={ctaLoadingLabel}
+            sentLabel={ctaSentLabel}
+            onClick={onCta}
+          />
+          <button
+            type="button"
+            onClick={onBack}
+            className="flex items-center justify-center cursor-pointer"
+            style={{
+              height: 44,
+              borderRadius: 999,
+              background: "transparent",
+              border: "none",
+              color: "var(--t-text-primary)",
+              fontSize: 14,
+              fontWeight: "var(--t-emphasis-weight)",
+            }}
+          >
+            Выбрать другой способ оплаты
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

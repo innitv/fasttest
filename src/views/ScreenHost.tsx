@@ -34,6 +34,10 @@ import type { DemoStage } from "./demo-flow";
 import { stageVariants, transitionFor } from "./stage-motion";
 import type { ForcedState, PhoneGateSlot, ScreenProps, WarrantyDraft } from "./screen-props";
 
+const FormaPhoneScreen = lazy(() =>
+  import("./FormaPhoneScreen").then((m) => ({ default: m.FormaPhoneScreen })),
+);
+
 /*
  * Экраны подрядчика грузятся ПО ТРЕБОВАНИЮ, а не все разом.
  *
@@ -617,6 +621,19 @@ export function ScreenHost({
         onBack={handleOzonRailBack}
         phoneGate={phoneGateSlot}
       />
+    ) : tenant.archetype === "forma_checkout" ? (
+      <Suspense fallback={null}>
+        <FormaPhoneScreen
+          tenant={tenant}
+          ctaState={screenProps.ctaState}
+          ctaLoadingLabel={ctaLoadingLabel}
+          ctaSentLabel={ctaSentLabel}
+          onCta={handleCta}
+          onBack={handleOzonRailBack}
+          phoneGate={phoneGateSlot}
+          amountKopecks={payload.amountKopecks}
+        />
+      </Suspense>
     ) : (
       <OzonRailScreen
         tenant={tenant}

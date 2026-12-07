@@ -206,62 +206,85 @@ export function IllustrationSlot() {
       aria-hidden="true"
       className="relative block"
       style={{
-        width: "var(--bank-illustration-w)",
-        height: "var(--bank-illustration-h)",
+        width: 216,
+        height: 132,
       }}
     >
-      <svg
-        width="100%"
-        height="100%"
-        viewBox="0 0 180 130"
-        fill="none"
-        style={{ display: "block", color: "var(--bank-on-primary)" }}
+      {/* Левая-верхняя оранжевая 3D-плитка с картой и галочкой (макет Figma 178:220) */}
+      <span
+        className="absolute flex items-center justify-center"
+        style={{
+          left: 16,
+          top: 6,
+          width: 92,
+          height: 92,
+          borderRadius: 22,
+          transform: "rotate(-9deg)",
+          border: "2px solid rgba(255, 169, 102, 0.85)",
+          backgroundImage: "linear-gradient(135deg, rgb(255, 123, 28) 0%, rgb(242, 68, 5) 71.4%)",
+          boxShadow: "4px 14px 26px 0px rgba(0, 26, 89, 0.38)",
+        }}
       >
-        {/* Задняя карта — объём. Симметрично за передней, лёгкий разворот. */}
-        <rect
-          x="40"
-          y="30"
-          width="108"
-          height="66"
-          rx="12"
-          transform="rotate(-9 90 65)"
-          fill="currentColor"
-          fillOpacity="0.14"
-        />
-        {/* Передняя карта — отцентрирована в боксе (пропорция ≈ банковской). */}
-        <rect
-          x="32"
-          y="28"
-          width="116"
-          height="74"
-          rx="13"
-          fill="currentColor"
-          fillOpacity="0.22"
-          stroke="currentColor"
-          strokeOpacity="0.5"
-          strokeWidth="1.5"
-        />
-        {/* Чип. */}
-        <rect x="46" y="44" width="20" height="15" rx="3.5" fill="currentColor" fillOpacity="0.6" />
-        {/* Строки номера карты — считывают карту как платёжную. */}
-        <rect x="46" y="72" width="64" height="6" rx="3" fill="currentColor" fillOpacity="0.42" />
-        <rect x="46" y="84" width="40" height="6" rx="3" fill="currentColor" fillOpacity="0.3" />
-        {/* Значок бесконтактной оплаты в правом нижнем углу карты. */}
-        <path
-          d="M120 70a10 10 0 0 1 0 18"
-          stroke="currentColor"
-          strokeOpacity="0.55"
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
-        <path
-          d="M126 65a17 17 0 0 1 0 28"
-          stroke="currentColor"
-          strokeOpacity="0.35"
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
-      </svg>
+        <span
+          className="relative block overflow-hidden"
+          style={{
+            width: 50,
+            height: 36,
+            borderRadius: 8,
+            backgroundImage: "linear-gradient(180deg, var(--bank-on-primary) 0%, rgb(230, 236, 245) 100%)",
+          }}
+        >
+          <span
+            className="absolute inset-x-0 top-[7px] block"
+            style={{ height: 7, background: "rgba(255, 106, 20, 0.9)" }}
+          />
+        </span>
+        <span
+          className="absolute flex items-center justify-center"
+          style={{
+            right: 16,
+            bottom: 18,
+            width: 20,
+            height: 20,
+            borderRadius: 10,
+            background: "var(--bank-on-primary)",
+            boxShadow: "0px 3px 6px 0px rgba(204, 64, 0, 0.35)",
+          }}
+        >
+          <svg width="11" height="11" viewBox="0 0 12 12" fill="none">
+            <path
+              d="M2.5 6.2 4.8 8.5 9.5 3.5"
+              stroke="rgb(242, 68, 5)"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </span>
+      </span>
+
+      {/* Правая-нижняя синяя 3D-плитка Ozon Банк (макет Figma 178:216) */}
+      <span
+        className="absolute flex flex-col items-center justify-center"
+        style={{
+          right: 14,
+          bottom: 4,
+          width: 92,
+          height: 92,
+          borderRadius: 22,
+          transform: "rotate(11deg)",
+          border: "1.5px solid rgba(108, 174, 255, 0.7)",
+          backgroundImage: "linear-gradient(135deg, rgb(43, 133, 255) 0%, rgb(0, 80, 220) 71.4%)",
+          boxShadow: "0px 12px 24px 0px rgba(0, 31, 115, 0.4)",
+          color: "var(--bank-on-primary)",
+          lineHeight: 0.95,
+          fontWeight: 800,
+          letterSpacing: "-0.03em",
+        }}
+      >
+        <span style={{ fontSize: 19 }}>ozon</span>
+        <span style={{ fontSize: 19 }}>банк</span>
+      </span>
     </span>
   );
 }

@@ -1,7 +1,10 @@
-import { BankPrimaryButton, CloseCircleButton } from "@demo/components/bank/bank-primitives";
+import {
+  BankPrimaryButton,
+  CloseCircleButton,
+  IllustrationSlot,
+} from "@demo/components/bank/bank-primitives";
 import { BANK_COPY, COPY } from "@demo/content/copy";
 import type { BankPayload } from "@demo/theme/bank-payload";
-import { OZON_LABEL } from "@demo/theme/tenant.schema";
 
 interface Props {
   payload: BankPayload;
@@ -11,7 +14,7 @@ interface Props {
 }
 
 /**
- * `O-2` — оплата в приложении Ozon Банка (перенесено с макета Figma 1.4).
+ * `O-2` — оплата в приложении Ozon Банка (макет Figma 178:213 + подтверждение 178:261).
  *
  * Показывает ДАННЫЕ тенанта (мерчант, сумма) и не читает ни одного его
  * токена `--t-*`: только слой `--bank-*` и `--k-*`.
@@ -28,54 +31,31 @@ export function BankPaymentScreen({
     <div
       data-testid="bank-payment"
       className="relative flex h-full w-full flex-col overflow-hidden"
-      style={{ background: "var(--bank-surface)", fontFamily: "var(--bank-font)" }}
+      style={{ background: "var(--bank-primary)", fontFamily: "var(--bank-font)" }}
     >
       <span aria-live="assertive" className="sr-only">
         {BANK_COPY.livePayment(payload.amount, payload.merchant)}
       </span>
 
-      {/* ── Шапка банка: квадратный бейдж OZ + «Ozon Банк» и крестик справа ── */}
-      <header
-        className="relative flex shrink-0 items-center justify-between"
+      {/* ── Синий Hero с двумя 3D-плитками и крестиком ─────────────────── */}
+      <div
+        data-testid="bank-hero"
+        className="relative shrink-0 overflow-hidden"
         style={{
-          height: "var(--bank-header-h)",
-          paddingInline: "var(--bank-page-padding)",
+          height: "var(--bank-hero-h)",
+          background:
+            "radial-gradient(circle 160px at 50% 60%, rgba(255,255,255,0.18), rgba(255,255,255,0) 70%), linear-gradient(180deg, var(--bank-primary) 0%, var(--bank-card-gradient-end) 100%)",
         }}
       >
-        <div className="flex items-center gap-2">
-          <span
-            aria-hidden="true"
-            className="flex shrink-0 items-center justify-center font-bold"
-            style={{
-              width: 24,
-              height: 24,
-              borderRadius: 7,
-              background: "var(--bank-primary)",
-              color: "var(--bank-on-primary)",
-              fontSize: 8,
-              letterSpacing: "0.02em",
-            }}
-          >
-            OZ
-          </span>
-          <span
-            style={{
-              fontSize: 16,
-              fontWeight: 700,
-              lineHeight: 1.4,
-              color: "var(--bank-text-primary)",
-            }}
-          >
-            {OZON_LABEL}
-          </span>
-        </div>
-
+        {/* Крестик справа сверху */}
         <div
-          className="relative flex items-center justify-center"
+          className="absolute z-10"
           style={{
+            top: 12,
+            right:
+              "calc(var(--bank-page-padding) - (var(--k-tap-min) - var(--bank-close-d-small)) / 2)",
             width: "var(--k-tap-min)",
             height: "var(--k-tap-min)",
-            marginRight: "calc((var(--k-tap-min) - var(--bank-close-d-small)) / -2)",
           }}
         >
           <CloseCircleButton
@@ -83,32 +63,89 @@ export function BankPaymentScreen({
             onClick={onClose}
             diameter="var(--bank-close-d-small)"
             testId="bank-close-payment"
-            tone="dark"
           />
         </div>
-      </header>
 
-      {/* ── Основная область: мерчант, сумма, опц. согласие и Ozon Карта ── */}
+        {/* Две 3D-плитки по центру */}
+        <div className="absolute inset-x-0 bottom-[18px] flex justify-center">
+          <IllustrationSlot />
+        </div>
+      </div>
+
+      {/* ── Белый лист оплаты (наезжает на hero на 18px с радиусом 24px) ── */}
       <div
-        className="no-scrollbar flex min-h-0 flex-1 flex-col items-center overflow-y-auto"
+        data-testid="bank-sheet"
+        className="relative flex min-h-0 flex-1 flex-col overflow-hidden"
         style={{
-          padding: "24px var(--bank-page-padding) 16px",
-          gap: 24,
+          marginTop: -18,
+          background: "var(--bank-surface)",
+          borderTopLeftRadius: 24,
+          borderTopRightRadius: 24,
+          paddingInline: 20,
         }}
       >
-        {/* Мерчант */}
+        {/* Верхний блок: мерчант слева, квадратный бейдж справа */}
         <div
           data-testid="merchant-block"
-          className="flex shrink-0 flex-col items-center text-center"
-          style={{ gap: 6 }}
+          className="flex shrink-0 items-start justify-between gap-3"
+          style={{ paddingTop: 22 }}
         >
+          <div className="flex min-w-0 flex-1 flex-col">
+            <h1
+              data-testid="bank-merchant"
+              style={{
+                margin: 0,
+                fontSize: 20,
+                fontWeight: 700,
+                lineHeight: 1.25,
+                color: "var(--bank-text-primary)",
+                display: "-webkit-box",
+                WebkitBoxOrient: "vertical",
+                WebkitLineClamp: 2,
+                overflow: "hidden",
+              }}
+            >
+              {payload.merchant}
+            </h1>
+            <span
+              style={{
+                marginTop: 4,
+                fontSize: 14,
+                fontWeight: 400,
+                lineHeight: 1.35,
+                color: "var(--bank-text-secondary)",
+              }}
+            >
+              {payload.paymentPurpose}
+            </span>
+            <span style={{ marginTop: 8 }}>
+              <span
+                data-testid="bank-purpose-chip"
+                className="inline-flex items-center gap-1"
+                style={{
+                  background: "var(--bank-surface-muted)",
+                  color: "var(--bank-text-primary)",
+                  borderRadius: 8,
+                  padding: "4px 8px 4px 10px",
+                  fontSize: 12,
+                  fontWeight: 500,
+                }}
+              >
+                <span>Назначение платежа</span>
+                <span aria-hidden="true" style={{ color: "var(--bank-text-secondary)" }}>
+                  ›
+                </span>
+              </span>
+            </span>
+          </div>
+
           <div
             aria-hidden="true"
             className="flex shrink-0 items-center justify-center font-bold"
             style={{
-              width: 52,
-              height: 52,
-              borderRadius: 15,
+              width: 44,
+              height: 44,
+              borderRadius: 12,
               background: "var(--bank-text-primary)",
               color: "var(--bank-on-primary)",
               fontSize: 18,
@@ -116,55 +153,47 @@ export function BankPaymentScreen({
           >
             {merchantInitial}
           </div>
-          <h1
-            data-testid="bank-merchant"
+        </div>
+
+        {/* Сумма и «Без комиссии» */}
+        <div className="flex shrink-0 flex-col" style={{ marginTop: 20 }}>
+          <span
+            data-testid="bank-amount"
+            className="tabular-nums"
             style={{
-              margin: 0,
-              fontSize: 17,
+              fontSize: 28,
               fontWeight: 700,
-              lineHeight: 1.35,
+              lineHeight: 1.15,
               color: "var(--bank-text-primary)",
             }}
           >
-            {payload.merchant}
-          </h1>
+            {payload.amount}
+          </span>
           <span
-            data-testid="bank-purpose-chip"
             style={{
+              marginTop: 4,
               fontSize: 13,
               fontWeight: 400,
-              lineHeight: 1.4,
               color: "var(--bank-text-secondary)",
             }}
           >
-            {payload.paymentPurpose} · Без комиссии
+            Без комиссии
           </span>
         </div>
 
-        {/* Сумма */}
-        <div
-          data-testid="bank-amount"
-          className="shrink-0 tabular-nums"
-          style={{
-            fontSize: 40,
-            fontWeight: 700,
-            lineHeight: 1.15,
-            letterSpacing: "-0.8px",
-            color: "var(--bank-text-primary)",
-          }}
-        >
-          {payload.amount}
-        </div>
+        {/* Гибкий разделитель */}
+        <div data-testid="flexible-spacer" style={{ flex: "1 1 0", minHeight: 16 }} />
 
-        {/* Условия подписки (если платёж рекуррентный) — над картой счёта */}
+        {/* Условия подписки (если рекуррент) — над карточкой счёта */}
         {payload.consentNote && (
           <div
             data-testid="bank-consent-note"
-            className="flex w-full shrink-0 flex-col"
+            className="flex shrink-0 flex-col"
             style={{
               borderRadius: "var(--bank-radius-account-card)",
               background: "var(--bank-surface-muted)",
               padding: "13px 15px",
+              marginBottom: 10,
               gap: 3,
             }}
           >
@@ -190,98 +219,135 @@ export function BankPaymentScreen({
           </div>
         )}
 
-        {/* Синяя градиентная карточка Ozon Карты */}
+        {/* Карточка счёта */}
         <div
           data-testid="account-card"
-          className="flex w-full shrink-0 flex-col justify-between"
+          className="flex shrink-0 items-center"
           style={{
-            height: 128,
-            borderRadius: 20,
-            padding: "18px 20px",
-            background:
-              "linear-gradient(90deg, var(--bank-primary) 0%, var(--bank-card-gradient-end) 100%)",
-            color: "var(--bank-on-primary)",
+            height: 64,
+            borderRadius: 16,
+            background: "var(--bank-surface-muted)",
+            paddingInline: 14,
+            gap: 12,
           }}
         >
-          <div className="flex w-full items-start justify-between">
+          <span
+            aria-hidden="true"
+            className="flex shrink-0 items-center justify-center"
+            style={{
+              width: 38,
+              height: 38,
+              borderRadius: 10,
+              background: "var(--bank-surface)",
+            }}
+          >
             <span
+              className="flex items-center justify-center font-bold"
               style={{
+                width: 22,
+                height: 22,
+                borderRadius: 11,
+                background: "var(--bank-primary)",
+                color: "var(--bank-on-primary)",
                 fontSize: 12,
-                fontWeight: 700,
-                letterSpacing: "0.02em",
-                color: "var(--bank-card-muted)",
               }}
             >
-              OZON КАРТА
+              ₽
             </span>
+          </span>
+          <span className="flex min-w-0 flex-col">
             <span
               style={{
                 fontSize: 13,
-                fontWeight: 600,
-                color: "var(--bank-on-primary)",
-              }}
-            >
-              •• 4419
-            </span>
-          </div>
-
-          <div className="flex flex-col" style={{ gap: 2 }}>
-            <span
-              style={{
-                fontSize: 11,
                 fontWeight: 400,
-                color: "var(--bank-card-muted)",
+                color: "var(--bank-text-secondary)",
               }}
             >
-              Доступный баланс
+              {COPY["bank.account_label"]}
             </span>
             <span
               data-testid="bank-balance"
-              className="tabular-nums"
+              className="tabular-nums truncate"
               style={{
-                fontSize: 24,
-                fontWeight: 700,
-                lineHeight: 1.15,
-                letterSpacing: "-0.48px",
-                color: "var(--bank-on-primary)",
+                fontSize: 16,
+                fontWeight: 600,
+                color: "var(--bank-text-primary)",
               }}
             >
               {payload.balance}
             </span>
-          </div>
+          </span>
         </div>
-      </div>
 
-      {/* ── Нижняя панель с кнопкой оплаты и демо-пометкой ── */}
-      <div
-        className="shrink-0 flex flex-col"
-        style={{
-          background: "var(--bank-surface)",
-          borderTop: "1px solid var(--bank-border)",
-          padding: "12px var(--bank-page-padding) calc(10px + env(safe-area-inset-bottom, 0px))",
-          gap: 6,
-        }}
-      >
-        <BankPrimaryButton
-          label={BANK_COPY.cta(payload.amount)}
-          loadingLabel={COPY["bank.cta_loading"]}
-          loading={loading}
-          onClick={onPay}
-          testId="bank-pay-cta"
+        {/* Кнопка оплаты и демо-пометка */}
+        <div className="shrink-0 flex flex-col" style={{ marginTop: 14, gap: 8 }}>
+          <BankPrimaryButton
+            label={BANK_COPY.cta(payload.amount)}
+            loadingLabel={COPY["bank.cta_loading"]}
+            loading={loading}
+            onClick={onPay}
+            testId="bank-pay-cta"
+          />
+
+          <span
+            data-testid="bank-demo-note-payment"
+            className="text-center"
+            style={{
+              fontSize: 11,
+              fontWeight: 400,
+              color: "var(--bank-text-secondary)",
+            }}
+          >
+            {COPY["bank.demo_note"]}
+          </span>
+        </div>
+
+        <div
+          className="shrink-0"
+          style={{ height: "calc(16px + env(safe-area-inset-bottom, 0px))" }}
         />
 
-        <span
-          data-testid="bank-demo-note-payment"
-          className="text-center"
-          style={{
-            fontSize: 11,
-            fontWeight: 400,
-            lineHeight: 1.4,
-            color: "var(--bank-text-secondary)",
-          }}
-        >
-          {COPY["bank.demo_note"]}
-        </span>
+        {/* ── Оверлей подтверждения оплаты (макет Figma 178:261) ─────── */}
+        {loading && (
+          <div
+            data-testid="bank-confirm-overlay"
+            aria-hidden="true"
+            className="absolute inset-0 z-20 flex items-center justify-center"
+            style={{
+              background: "rgba(0, 0, 0, 0.22)",
+              borderTopLeftRadius: 24,
+              borderTopRightRadius: 24,
+            }}
+          >
+            <div className="relative flex items-center justify-center" style={{ width: 76, height: 76 }}>
+              <div
+                className="flex items-center justify-center font-bold"
+                style={{
+                  width: 76,
+                  height: 76,
+                  borderRadius: 20,
+                  background: "var(--bank-text-primary)",
+                  color: "var(--bank-on-primary)",
+                  fontSize: 30,
+                }}
+              >
+                {merchantInitial}
+              </div>
+              <span
+                className="absolute animate-spin"
+                style={{
+                  right: -6,
+                  bottom: -6,
+                  width: 24,
+                  height: 24,
+                  borderRadius: "9999px",
+                  border: "2.5px solid var(--bank-on-primary)",
+                  borderTopColor: "transparent",
+                }}
+              />
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

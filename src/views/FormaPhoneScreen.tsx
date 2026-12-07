@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, m } from "framer-motion";
 
 import { PrimaryButton, type ButtonState } from "@demo/components/PrimaryButton";
-import { COPY, formatMoney } from "@demo/content/copy";
+import { COPY, formatMoney, resolveCtaLabel } from "@demo/content/copy";
 import { formatPhoneMask, normalizePhoneDigits } from "@demo/lib/phone";
 import { focusWithoutScroll } from "@demo/lib/scroll-safety";
 import type { TenantConfig } from "@demo/theme/tenant.schema";
@@ -44,9 +44,7 @@ export function FormaPhoneScreen({
   const [focused, setFocused] = useState(false);
   const [resendSec, setResendSec] = useState(25);
   const payable = amountKopecks ?? content.totals.sum - content.totals.discount;
-  const ctaLabel = tenant.cta.include_amount
-    ? `Продолжить · ${formatMoney(payable)}`
-    : "Продолжить";
+  const ctaLabel = resolveCtaLabel(tenant.cta.label, tenant.cta.include_amount, payable);
 
   const pushSent = ctaState === "sent";
   const error = phoneGate?.error ?? null;

@@ -556,6 +556,7 @@ export function FormaCheckoutScreen({
                               lineHeight: "17px",
                               fontWeight: "var(--t-emphasis-weight)",
                               color: "var(--t-text-primary)",
+                              whiteSpace: "pre-line",
                             }}
                           >
                             {method.label}

@@ -57,7 +57,7 @@ const CATEGORIES: CategoryMeta[] = [
       {
         id: "app-phone-a3",
         name: "3. Иконка телефона · с А3 пей",
-        label: "Оплата в приложении банка с А3 пей",
+        label: "Оплата в приложении\nбанка с А3 пей",
         caption: "По номеру телефона · без ввода карты",
         logoSrc: "/cjm/method-phone.svg",
       },
@@ -71,7 +71,7 @@ const CATEGORIES: CategoryMeta[] = [
       {
         id: "app-multi-a3",
         name: "5. Мультибанк-иконка · с А3 пей",
-        label: "Оплата в приложении банка с А3 пей",
+        label: "Оплата в приложении\nбанка с А3 пей",
         caption: "По номеру телефона · без ввода карты",
         logoSrc: "/cjm/method-multibank.svg",
       },
@@ -92,7 +92,7 @@ const CATEGORIES: CategoryMeta[] = [
       {
         id: "phone-icon-a3",
         name: "2. Иконка телефона · с А3 пей",
-        label: "Оплата по номеру телефона с А3 пей",
+        label: "Оплата по номеру\nтелефона с А3 пей",
         caption: "В приложении банка",
         logoSrc: "/cjm/method-phone.svg",
       },
@@ -106,7 +106,7 @@ const CATEGORIES: CategoryMeta[] = [
       {
         id: "phone-multi-a3",
         name: "4. Мультибанк-иконка · с А3 пей",
-        label: "Оплата по номеру телефона с А3 пей",
+        label: "Оплата по номеру\nтелефона с А3 пей",
         caption: "В приложении банка",
         logoSrc: "/cjm/method-multibank.svg",
       },

@@ -490,8 +490,8 @@ export function OrderTrackerScreen({
                   id={sheetTitleId}
                   style={{
                     margin: 0,
-                    fontSize: "var(--t-font-section-title)",
-                    fontWeight: "var(--t-emphasis-weight)",
+                    fontSize: "18px",
+                    fontWeight: "var(--t-title-weight)",
                     lineHeight: 1.3,
                     color: "var(--t-text-primary)",
                   }}
@@ -532,8 +532,9 @@ export function OrderTrackerScreen({
                 >
                   <span
                     style={{
-                      fontSize: "var(--t-font-body)",
-                      color: "var(--t-text-primary)",
+                      fontSize: "14px",
+                      fontWeight: "var(--t-label-weight)",
+                      color: "var(--t-text-muted)",
                     }}
                   >
                     {sheet.cost_label}
@@ -541,8 +542,8 @@ export function OrderTrackerScreen({
                   <span
                     data-testid="sheet-amount"
                     style={{
-                      fontSize: "var(--t-font-body)",
-                      fontWeight: "var(--t-emphasis-weight)",
+                      fontSize: "16px",
+                      fontWeight: "var(--t-title-weight)",
                       color: "var(--t-text-primary)",
                     }}
                   >
@@ -559,15 +560,15 @@ export function OrderTrackerScreen({
                   className="flex w-full items-center"
                   style={{
                     marginTop: "10px",
-                    height: "44px",
+                    height: "46px",
                     minHeight: "var(--k-tap-min)",
-                    padding: "0 16px",
+                    padding: "0 14px",
                     gap: "8px",
                     borderRadius: "var(--t-radius-control)",
                     border: "1px solid var(--t-surface-border)",
                     background: "none",
                     color: "var(--t-text-primary)",
-                    fontSize: "var(--t-font-body)",
+                    fontSize: "13px",
                     fontWeight: "var(--t-emphasis-weight)",
                     textAlign: "left",
                     cursor: "pointer",
@@ -607,15 +608,15 @@ export function OrderTrackerScreen({
                       }}
                       className="flex w-full items-center"
                       style={{
-                        minHeight: "var(--k-tap-min)",
-                        marginTop: index === 0 ? "12px" : "8px",
-                        padding: showTextBesideIcon ? "6px 16px" : "0 16px",
+                        minHeight: "48px",
+                        marginTop: index === 0 ? "12px" : "10px",
+                        padding: showTextBesideIcon ? "6px 14px" : "0 14px",
                         gap: "10px",
                         borderRadius: "var(--t-radius-control)",
                         border: "none",
                         background: "var(--t-secondary-fill)",
                         color: "var(--t-secondary-text)",
-                        fontSize: "var(--t-font-body)",
+                        fontSize: "14px",
                         fontWeight: "var(--t-emphasis-weight)",
                         textAlign: "left",
                         cursor: "pointer",
@@ -654,7 +655,7 @@ export function OrderTrackerScreen({
                       ) : (
                         <span
                           style={{
-                            fontSize: "18px",
+                            fontSize: "14px",
                             fontWeight: "var(--t-emphasis-weight)",
                             lineHeight: 1.2,
                             whiteSpace: "nowrap",
@@ -666,7 +667,7 @@ export function OrderTrackerScreen({
                       <span
                         aria-hidden
                         className="flex shrink-0 items-center justify-center"
-                        style={{ width: "20px", fontSize: "20px", lineHeight: 1 }}
+                        style={{ width: "16px", fontSize: "16px", lineHeight: 1 }}
                       >
                         ›
                       </span>
@@ -703,9 +704,9 @@ export function OrderTrackerScreen({
                 <p
                   style={{
                     margin: "12px 0 0",
-                    fontSize: "12px",
+                    fontSize: "11px",
                     lineHeight: 1.3,
-                    color: "var(--t-text-secondary)",
+                    color: "var(--t-text-muted)",
                     textAlign: "center",
                   }}
                 >
@@ -784,9 +785,9 @@ function MethodMark({ label, src }: { label: string; src: string | null }) {
         src={src}
         alt=""
         aria-hidden="true"
-        height={24}
+        height={20}
         className="shrink-0"
-        style={{ height: "24px", width: "auto", display: "block" }}
+        style={{ height: "20px", width: "auto", display: "block" }}
       />
     );
   }
@@ -796,9 +797,9 @@ function MethodMark({ label, src }: { label: string; src: string | null }) {
       aria-hidden
       className="shrink-0"
       style={{
-        fontSize: "var(--t-font-body)",
+        fontSize: "14px",
         fontWeight: "var(--t-emphasis-weight)",
-        lineHeight: 1.5,
+        lineHeight: 1.4,
         whiteSpace: "nowrap",
       }}
     >

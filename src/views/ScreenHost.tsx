@@ -326,7 +326,7 @@ export function ScreenHost({
         if (id === OZON_METHOD_ID) {
           setSelected(OZON_METHOD_ID);
           track("payment_method_selected", { ...base, method_id: id });
-          setStage("ozon_rail");
+          setStage(bankSelectFirst ? "bank_select" : "ozon_rail");
         }
         return;
       }
@@ -339,7 +339,7 @@ export function ScreenHost({
       track("payment_method_selected", { ...base, method_id: id });
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [tenant.tenant_id, tenant.archetype],
+    [bankSelectFirst, tenant.tenant_id, tenant.archetype],
   );
 
   /**
@@ -350,7 +350,10 @@ export function ScreenHost({
   const handleOzonRailBack = useCallback(() => {
     clearTimers();
     setPhoneChecking(false);
-    if (bankSelectFirst && tenant.archetype === "forma_checkout") {
+    if (
+      bankSelectFirst &&
+      (tenant.archetype === "forma_checkout" || tenant.archetype === "order_tracker")
+    ) {
       setStage("bank_select");
       setPhoneError(null);
       setCtaState("default");

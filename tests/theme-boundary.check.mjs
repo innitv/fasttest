@@ -191,9 +191,10 @@ const OUR_SURFACES = new Set([
   "ConfigErrorView.tsx",
   "LauncherView.tsx",
   "StubView.tsx",
-  // Самостоятельный интерактивный прототип CJM (/cjm, /forma-banks): не использует тему подрядчика.
+  // Самостоятельный интерактивный прототип CJM (/cjm, /forma-banks, /ndflka-banks): не использует тему подрядчика.
   "A3CjmApp.tsx",
   "FormaBanksCjmApp.tsx",
+  "NdflkaBanksCjmApp.tsx",
   "CjmPhoneShell.tsx",
   // Экраны банка — наша сторона: собственный слой `--bank-*`, тему
   // подрядчика не читают. Донорский градиент задан стопами в файле.

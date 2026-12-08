@@ -1,7 +1,9 @@
-import { Fragment, useId, useState, type CSSProperties } from "react";
+import { Fragment, useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { AnimatePresence, m } from "framer-motion";
 
 import { COPY, formatMoney, methodAccessibleName } from "@demo/content/copy";
+import { OZON_METHOD_ID } from "@demo/theme/tenant.schema";
+import { useFormaStage } from "./FormaStageContext";
 import type { ScreenProps } from "./screen-props";
 import { SHEET_OVERLAY_SPEC, SHEET_SCRIM_SPEC } from "./stage-motion";
 
@@ -36,8 +38,25 @@ export function OrderTrackerScreen({
 }: ScreenProps) {
   const { content } = tenant;
   const tracker = content.tracker;
+  const formaStage = useFormaStage();
   const [sheetOpen, setSheetOpen] = useState(forcedState === "promo_open");
+  const [expandedMethods, setExpandedMethods] = useState(false);
+  const lastSheetSignalRef = useRef(0);
   const sheetTitleId = useId();
+
+  useEffect(() => {
+    if (formaStage) {
+      setExpandedMethods(formaStage.stageId === 2);
+    }
+  }, [formaStage, formaStage?.stageId]);
+
+  useEffect(() => {
+    const signal = formaStage?.openPaymentSheetSignal ?? 0;
+    if (signal > 0 && signal !== lastSheetSignalRef.current) {
+      lastSheetSignalRef.current = signal;
+      setSheetOpen(true);
+    }
+  }, [formaStage?.openPaymentSheetSignal]);
 
   if (!tracker) return null;
 
@@ -71,7 +90,10 @@ export function OrderTrackerScreen({
     <div
       data-screen-root
       className="relative flex h-full w-full flex-col"
-      style={{ background: "var(--t-surface-background)" }}
+      style={{
+        background: "var(--t-surface-background)",
+        paddingTop: "var(--cjm-safe-top, 0px)",
+      }}
     >
       {/* ── Зона 1: шапка кабинета. Знак слева, аватар справа ───────── */}
       <header
@@ -356,8 +378,9 @@ export function OrderTrackerScreen({
         aria-label={tenant.display_name}
         className="flex w-full shrink-0 items-start justify-around"
         style={{
-          height: "72px",
+          height: "calc(72px + var(--cjm-safe-bottom, 0px))",
           paddingTop: "10px",
+          paddingBottom: "var(--cjm-safe-bottom, 0px)",
           background: "var(--t-surface-card)",
           borderTop: "1px solid var(--t-surface-divider)",
         }}
@@ -423,7 +446,7 @@ export function OrderTrackerScreen({
         {sheetOpen ? (
           <Fragment key="tracker-sheet">
             <m.div
-              className="absolute inset-0 z-20"
+              className="absolute inset-0 z-30"
               data-testid="payment-sheet-scrim"
               style={{ background: "rgba(0, 0, 0, 0.3)" }}
               initial={{ opacity: 0 }}
@@ -445,7 +468,7 @@ export function OrderTrackerScreen({
               aria-modal="true"
               aria-labelledby={sheetTitleId}
               data-testid="payment-sheet"
-              className="absolute inset-x-0 z-20 m-auto flex flex-col"
+              className="absolute inset-x-0 z-40 m-auto flex flex-col"
               style={{
                 top: 0,
                 bottom: 0,
@@ -544,8 +567,12 @@ export function OrderTrackerScreen({
                * видит, сколько спишется, не закрывая шторки.
                */}
               <div role="radiogroup" aria-labelledby={sheetTitleId} className="flex flex-col">
-                {tenant.payment_list.methods.map((item, index) => {
+                {(formaStage && !expandedMethods && tenant.payment_list.methods.length > 2
+                  ? tenant.payment_list.methods.slice(0, 2)
+                  : tenant.payment_list.methods
+                ).map((item, index) => {
                   const active = item.id === selectedMethod;
+                  const showTextBesideIcon = item.id === OZON_METHOD_ID && Boolean(item.logo_src);
                   return (
                     <button
                       key={item.id}
@@ -560,10 +587,9 @@ export function OrderTrackerScreen({
                       }}
                       className="flex w-full items-center"
                       style={{
-                        height: "var(--t-method-button-height)",
-                        minHeight: "var(--k-tap-min)",
+                        minHeight: "var(--t-method-button-height)",
                         marginTop: index === 0 ? "16px" : "12px",
-                        padding: "0 24px",
+                        padding: showTextBesideIcon ? "8px 20px" : "0 24px",
                         gap: "12px",
                         borderRadius: "var(--t-radius-control)",
                         border: "none",
@@ -575,8 +601,20 @@ export function OrderTrackerScreen({
                         cursor: "pointer",
                       }}
                     >
-                      <span className="flex shrink-0 items-center" style={{ gap: "4px" }}>
+                      <span className="flex shrink-0 items-center" style={{ gap: "10px" }}>
                         <MethodMark label={item.label} src={item.logo_src} />
+                        {showTextBesideIcon && (
+                          <span
+                            style={{
+                              fontSize: "14px",
+                              lineHeight: "17px",
+                              fontWeight: "var(--t-emphasis-weight)",
+                              whiteSpace: "pre-line",
+                            }}
+                          >
+                            {item.label}
+                          </span>
+                        )}
                         {item.logo_src_extra.map((src) => (
                           <MethodMark key={src} label={item.label} src={src} />
                         ))}
@@ -602,6 +640,30 @@ export function OrderTrackerScreen({
                     </button>
                   );
                 })}
+
+                {formaStage && !expandedMethods && tenant.payment_list.methods.length > 2 && (
+                  <button
+                    type="button"
+                    data-testid="sheet-more-methods"
+                    onClick={() => setExpandedMethods(true)}
+                    className="flex w-full items-center justify-center"
+                    style={{
+                      height: "var(--t-method-button-height)",
+                      minHeight: "var(--k-tap-min)",
+                      marginTop: "12px",
+                      padding: "0 24px",
+                      borderRadius: "var(--t-radius-control)",
+                      border: "none",
+                      background: "var(--t-secondary-fill)",
+                      color: "var(--t-secondary-text)",
+                      fontSize: "var(--t-font-body)",
+                      fontWeight: "var(--t-emphasis-weight)",
+                      cursor: "pointer",
+                    }}
+                  >
+                    Другие способы оплаты
+                  </button>
+                )}
               </div>
 
               {sheet?.note && (

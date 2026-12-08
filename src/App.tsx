@@ -62,12 +62,18 @@ const PATH_ROUTES: Record<string, { tenant: string; archetype: TenantConfig["arc
 const LAUNCHER_PATH = "/__launcher";
 const CJM_PATH = "/cjm";
 const FORMA_BANKS_PATH = "/forma-banks";
+const NDFLKA_BANKS_PATH = "/ndflka-banks";
 const A3CjmApp = lazy(() =>
   import("@demo/views/A3CjmApp").then((m) => ({ default: m.A3CjmApp })),
 );
 const FormaBanksCjmApp = lazy(() =>
   import("@demo/views/FormaBanksCjmApp").then((m) => ({
     default: m.FormaBanksCjmApp,
+  })),
+);
+const NdflkaBanksCjmApp = lazy(() =>
+  import("@demo/views/NdflkaBanksCjmApp").then((m) => ({
+    default: m.NdflkaBanksCjmApp,
   })),
 );
 
@@ -156,6 +162,13 @@ export function App() {
       </Suspense>
     );
   }
+  if (route.kind === "ndflka_banks") {
+    return (
+      <Suspense fallback={<div style={{ minHeight: "100vh" }} />}>
+        <NdflkaBanksCjmApp />
+      </Suspense>
+    );
+  }
   if (route.kind === "stub") return <StubView />;
   if (route.kind === "error") {
     return (
@@ -214,6 +227,7 @@ type Route =
   | { kind: "launcher" }
   | { kind: "cjm" }
   | { kind: "forma_banks" }
+  | { kind: "ndflka_banks" }
   | { kind: "stub" }
   | { kind: "error"; failure: LoadFailure }
   | {
@@ -243,6 +257,9 @@ async function resolveRoute(pathname: string, search: string): Promise<Route> {
   }
   if (path === FORMA_BANKS_PATH) {
     return { kind: "forma_banks" };
+  }
+  if (path === NDFLKA_BANKS_PATH) {
+    return { kind: "ndflka_banks" };
   }
 
   // Прямая ссылка подрядчика: путь задаёт тему и архетип, query уточняет состояние.

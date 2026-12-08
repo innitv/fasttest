@@ -475,12 +475,12 @@ export function FormaCheckoutScreen({
               animate={{ y: 0 }}
               exit={{ y: "100%" }}
               transition={SHEET_OVERLAY_SPEC}
-              className="absolute inset-x-0 bottom-0 z-40 flex flex-col gap-4"
+              className="absolute inset-x-0 bottom-0 z-40 flex flex-col gap-3.5"
               style={{
-                backgroundColor: "var(--t-surface-card)",
-                borderTopLeftRadius: "var(--t-radius-sheet)",
-                borderTopRightRadius: "var(--t-radius-sheet)",
-                padding: "12px 20px 28px",
+                backgroundColor: "var(--t-surface-background)",
+                borderTopLeftRadius: 24,
+                borderTopRightRadius: 24,
+                padding: "8px 16px 28px",
               }}
             >
               <div
@@ -488,13 +488,14 @@ export function FormaCheckoutScreen({
                 style={{
                   width: 36,
                   height: 4,
-                  backgroundColor: "var(--t-surface-border)",
+                  backgroundColor: "var(--t-text-muted)",
+                  opacity: 0.45,
                 }}
               />
               <div className="flex items-center justify-between">
                 <h2
                   style={{
-                    fontSize: 19,
+                    fontSize: 18,
                     fontWeight: "var(--t-title-weight)",
                     margin: 0,
                   }}
@@ -509,7 +510,7 @@ export function FormaCheckoutScreen({
                   style={{
                     width: 32,
                     height: 32,
-                    backgroundColor: "var(--t-surface-form)",
+                    backgroundColor: "var(--t-surface-card)",
                     color: "var(--t-text-primary)",
                     fontSize: 13,
                     fontWeight: 600,
@@ -530,34 +531,29 @@ export function FormaCheckoutScreen({
                       aria-checked={active}
                       onClick={() => {
                         onSelectMethod(method.id);
-                        setSheetOpen(false);
                       }}
                       className="flex items-center justify-between gap-3 text-left cursor-pointer"
                       style={{
-                        padding: "12px 14px",
-                        borderRadius: "var(--t-radius-card)",
-                        backgroundColor: active
-                          ? "var(--t-surface-form)"
-                          : "var(--t-surface-card)",
-                        border: active
-                          ? "1.5px solid var(--t-brand-primary)"
-                          : "1px solid var(--t-surface-border)",
+                        minHeight: 66,
+                        padding: "15px 14px",
+                        borderRadius: 16,
+                        backgroundColor: "var(--t-surface-card)",
                       }}
                     >
-                      <div className="flex items-center gap-3 min-w-0">
+                      <div className="flex items-center gap-3 min-w-0 flex-1">
                         {method.logo_src && (
                           <img
                             src={method.logo_src}
                             alt=""
                             className="shrink-0"
-                            style={{ width: 36, height: 36 }}
+                            style={{ width: 36, height: 36, borderRadius: 10 }}
                           />
                         )}
-                        <div className="min-w-0">
+                        <div className="min-w-0 flex-1 flex flex-col" style={{ gap: 2 }}>
                           <div
-                            className="truncate"
                             style={{
                               fontSize: 14,
+                              lineHeight: "17px",
                               fontWeight: "var(--t-emphasis-weight)",
                               color: "var(--t-text-primary)",
                             }}
@@ -566,8 +562,11 @@ export function FormaCheckoutScreen({
                           </div>
                           {method.caption && (
                             <div
-                              className="truncate"
-                              style={{ fontSize: 12, color: "var(--t-text-muted)" }}
+                              style={{
+                                fontSize: 12,
+                                lineHeight: "15px",
+                                color: "var(--t-text-muted)",
+                              }}
                             >
                               {method.caption}
                             </div>
@@ -577,24 +576,39 @@ export function FormaCheckoutScreen({
                       <span
                         className="inline-flex items-center justify-center rounded-full shrink-0"
                         style={{
-                          width: 20,
-                          height: 20,
+                          width: 22,
+                          height: 22,
                           backgroundColor: active
                             ? "var(--t-brand-primary)"
-                            : "transparent",
+                            : "var(--t-surface-card)",
                           border: active
-                            ? "1px solid var(--t-brand-primary)"
-                            : "1.5px solid var(--t-text-muted)",
-                          color: "var(--t-brand-on)",
-                          fontSize: 11,
-                          fontWeight: 700,
+                            ? "none"
+                            : "1.5px solid var(--t-surface-border)",
                         }}
                       >
-                        {active ? "✓" : ""}
+                        {active && (
+                          <span
+                            className="rounded-full"
+                            style={{
+                              width: 8,
+                              height: 8,
+                              backgroundColor: "var(--t-brand-primary-on)",
+                            }}
+                          />
+                        )}
                       </span>
                     </button>
                   );
                 })}
+              </div>
+
+              <div style={{ marginTop: 10 }}>
+                <PrimaryButton
+                  label="Продолжить"
+                  loadingLabel="Продолжить"
+                  state="default"
+                  onClick={() => setSheetOpen(false)}
+                />
               </div>
             </m.div>
           </>

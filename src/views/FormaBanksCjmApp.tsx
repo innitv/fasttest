@@ -193,16 +193,36 @@ function warmFormaBanksAssets(): void {
 function applyVariantToTenant(base: TenantConfig, variant: SheetVariant): TenantConfig {
   const clone: TenantConfig = structuredClone(base);
   clone.payment_list.default_selected = OZON_METHOD_ID;
-  clone.payment_list.methods = clone.payment_list.methods.map((m) =>
-    m.id === OZON_METHOD_ID
-      ? {
-          ...m,
-          label: variant.label,
-          caption: variant.caption,
-          logo_src: variant.logoSrc,
-        }
-      : m,
-  );
+
+  const sbpMethod = clone.payment_list.methods.find((m) => m.id === "sbp");
+  const cardMethod = clone.payment_list.methods.find((m) => m.id === "card");
+  const ozonMethod = clone.payment_list.methods.find((m) => m.id === OZON_METHOD_ID);
+
+  const orderedMethods = [];
+  if (ozonMethod) {
+    orderedMethods.push({
+      ...ozonMethod,
+      label: variant.label,
+      caption: variant.caption,
+      logo_src: variant.logoSrc,
+    });
+  }
+  if (sbpMethod) {
+    orderedMethods.push({
+      ...sbpMethod,
+      label: "СБП · Система быстрых платежей",
+      caption: "По QR-коду в приложении банка",
+    });
+  }
+  if (cardMethod) {
+    orderedMethods.push({
+      ...cardMethod,
+      label: "Банковская карта",
+      caption: "Visa, Mastercard, МИР",
+    });
+  }
+
+  clone.payment_list.methods = orderedMethods;
   return clone;
 }
 

@@ -1,4 +1,13 @@
-<svg width="38" height="38" viewBox="0 0 38 38" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <rect width="38" height="38" rx="10" fill="#005BFF"/>
-  <path d="M19 9.5L11.5 27.5H15.2L16.8 23.4H21.2L22.8 27.5H26.5L19 9.5ZM17.9 20.2L19 16.5L20.1 20.2H17.9Z" fill="#FFFFFF"/>
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="icon-64">
+<rect width="36" height="36" rx="7.875" fill="#044AB3"/>
+<g id="Vector">
+<path d="M12.8534 21.2343H18.9769L19.5837 25.331H12.8534V21.2343Z" fill="#CDDBF0"/>
+<path d="M12.8754 9.04171H17.3622L24.212 27.3077H19.7251L12.8754 9.04171Z" fill="#CDDBF0"/>
+<path d="M19.8671 13.6065H22.5983L27.7356 27.306H25.0045L19.8671 13.6065Z" fill="#9BB7E1"/>
+<path d="M24.9687 17.8062H26.6269L30.1888 27.3045H28.5306L24.9687 17.8062Z" fill="#6892D1"/>
+<path d="M28.5587 20.7465H29.5341L32 27.3223H31.0246L28.5587 20.7465Z" fill="#2C67BF"/>
+<path d="M11.4123 9.04171H15.8991L9.04936 27.3077H4.5625L11.4123 9.04171Z" fill="white"/>
+</g>
+</g>
 </svg>

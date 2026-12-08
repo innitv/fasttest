@@ -1,15 +1,69 @@
-<svg width="38" height="38" viewBox="0 0 38 38" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <rect width="38" height="38" rx="10" fill="#F3F3F3"/>
-  <!-- Top-left: Альфа (red) -->
-  <rect x="6" y="6" width="12" height="12" rx="3.5" fill="#EF3124"/>
-  <path d="M12 8.8L9.6 15H10.9L11.4 13.6H12.6L13.1 15H14.4L12 8.8ZM11.7 12.6L12 11.4L12.3 12.6H11.7Z" fill="#FFFFFF"/>
-  <!-- Top-right: Сбер (green) -->
-  <rect x="20" y="6" width="12" height="12" rx="3.5" fill="#21A038"/>
-  <path d="M23.5 12.2L25.3 14L28.8 10.3" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-  <!-- Bottom-left: Т-Банк (yellow) -->
-  <rect x="6" y="20" width="12" height="12" rx="3.5" fill="#FFDD2D"/>
-  <path d="M9.5 23.2H14.5M12 23.2V28.8" stroke="#121212" stroke-width="1.6" stroke-linecap="round"/>
-  <!-- Bottom-right: Ozon (blue) -->
-  <rect x="20" y="20" width="12" height="12" rx="3.5" fill="#005BFF"/>
-  <circle cx="26" cy="26" r="3" stroke="#FFFFFF" stroke-width="1.5"/>
+<svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="36" height="36" rx="10" fill="#F3F3F3" />
+  <!-- Альфа-Банк Logo (left:4, top:4, size:16) -->
+  <g transform="translate(4 4)">
+    <rect width="16" height="16" rx="4.112" fill="#EE2A23" />
+    <g transform="translate(3.888 2.86)">
+      <path d="M4.11092 0.709254C4.74152 0.709254 4.93967 1.16156 5.10592 1.61315C5.17575 1.80492 6.81446 6.2925 6.86373 6.4272C6.87685 6.46477 6.86798 6.52645 6.81021 6.54878C6.75207 6.57076 5.90064 6.90183 5.85349 6.91955C5.80635 6.93763 5.75353 6.9114 5.73652 6.86426C5.7188 6.81782 5.36539 5.83949 5.32569 5.73031H2.89687C2.85858 5.83949 2.50092 6.81995 2.48497 6.86426C2.46867 6.90927 2.41798 6.93976 2.36764 6.91955C2.31731 6.8997 1.46268 6.56863 1.41164 6.54878C1.36272 6.52964 1.34039 6.47399 1.35741 6.4272C1.41767 6.25918 3.03157 1.84355 3.1138 1.61315C3.27402 1.16829 3.47891 0.709254 4.11092 0.709254ZM4.11092 2.17463L3.28997 4.63996H4.94534L4.12156 2.17463H4.11092ZM1.22767 8.73904C1.17663 8.73904 1.13586 8.78158 1.13586 8.83333V9.88221C1.13586 9.93396 1.17663 9.97579 1.22767 9.97579H6.99169C7.0438 9.97579 7.08457 9.93396 7.08457 9.88221V8.83333C7.08457 8.78158 7.0438 8.73904 6.99169 8.73904H1.22767Z" fill-rule="evenodd" clip-rule="evenodd" fill="white" />
+    </g>
+  </g>
+  <!-- Сбербанк Logo (left:17, top:9, size:16) -->
+  <g transform="translate(17 9)">
+    <rect width="16" height="16" rx="4.211" fill="white" />
+    <g transform="translate(1.263 1.263)" clip-path="url(#sber_clip)">
+      <path d="M11.928 2.67969C12.2416 3.08109 12.5036 3.52067 12.7255 3.98663L6.68412 8.40011L4.14648 6.82116V4.93176L6.67065 6.49751L11.928 2.67969Z" fill="#21A038" />
+      <path d="M1.56963 6.6918C1.56963 6.60085 1.56963 6.52394 1.5831 6.43299L0.05341 6.35524C0.05341 6.45938 0.0399363 6.57559 0.0399363 6.67861C0.0399363 8.4911 0.785576 10.1346 1.98846 11.3256L3.07352 10.2511C2.14498 9.34527 1.56963 8.08969 1.56963 6.6918Z" fill="url(#sber_p0)" />
+      <path d="M6.67009 1.6434C6.76182 1.6434 6.84009 1.6434 6.93211 1.65659L7.01037 0.142485C6.90516 0.142485 6.78763 0.129292 6.68356 0.129292C4.85257 0.129292 3.19187 0.867257 1.98813 2.05799L3.07319 3.13252C3.98911 2.21378 5.27026 1.6434 6.67009 1.6434Z" fill="url(#sber_p1)" />
+      <path d="M6.67065 11.7398C6.57863 11.7398 6.50036 11.7398 6.40863 11.7266L6.33008 13.241C6.43529 13.241 6.55282 13.2542 6.65717 13.2542C8.48787 13.2542 10.1497 12.5162 11.3526 11.3255L10.2675 10.251C9.35134 11.1829 8.08252 11.7398 6.67065 11.7398Z" fill="url(#sber_p2)" />
+      <path d="M9.5467 2.52407L10.841 1.57895C9.70351 0.673123 8.25208 0.116211 6.66992 0.116211V1.6306C7.74266 1.64351 8.73598 1.96716 9.5467 2.52407Z" fill="url(#sber_p3)" />
+      <path d="M13.3137 6.69191C13.3137 6.29051 13.2747 5.9023 13.2085 5.51437L11.7832 6.56251V6.69191C11.7832 8.18103 11.129 9.51437 10.0967 10.4331L11.129 11.5593C12.464 10.3685 13.3137 8.62061 13.3137 6.69191Z" fill="#21A038" />
+      <path d="M6.67025 11.74C5.16636 11.74 3.81899 11.0932 2.89074 10.0701L1.75293 11.0932C2.969 12.4266 4.72173 13.2544 6.67025 13.2544V11.74Z" fill="url(#sber_p4)" />
+      <path d="M3.25699 2.95078L2.22353 1.8246C0.876451 3.02853 0.0399363 4.76327 0.0399363 6.69197H1.56963C1.56963 5.21604 2.22353 3.87064 3.25699 2.95078Z" fill="url(#sber_p5)" />
+    </g>
+  </g>
+  <!-- Т-Банк Logo (left:8, top:18, size:16) -->
+  <g transform="translate(8 18)">
+    <g transform="translate(0.73 0.73)" clip-path="url(#tbank_clip)">
+      <path d="M-0.00016276 -0.00016276H14.5393V7.05403C14.5393 8.99551 13.5393 10.7896 11.916 11.7605L7.26962 14.5393L2.62319 11.7605C0.999837 10.7896 -0.000161094 8.99551 -0.000161094 7.05403L-0.00016276 -0.00016276Z" fill="#FFDD2D" />
+      <path d="M4.00977 3.63477V5.97547C4.3188 5.614 4.88071 5.36943 5.52317 5.36943H6.22132V8.09044C6.22132 8.81435 6.0314 9.5232 5.74964 9.87173H8.78653C8.50537 9.52284 8.31591 8.81487 8.31591 8.09184V5.36943H9.0141C9.65655 5.36943 10.2184 5.614 10.5275 5.97547V3.63477H4.00977Z" fill-rule="evenodd" clip-rule="evenodd" fill="#333333" />
+    </g>
+  </g>
+  <defs>
+    <linearGradient id="sber_p0" x1="1.82522" y1="11.1414" x2="0.312347" y2="6.65505" gradientUnits="userSpaceOnUse">
+      <stop offset="0.1444" stop-color="#F2E913" />
+      <stop offset="0.3037" stop-color="#E7E518" />
+      <stop offset="0.5823" stop-color="#CADB26" />
+      <stop offset="0.891" stop-color="#A3CD39" />
+    </linearGradient>
+    <linearGradient id="sber_p1" x1="2.42433" y1="1.88706" x2="6.3721" y2="0.343663" gradientUnits="userSpaceOnUse">
+      <stop offset="0.0592" stop-color="#0FA8E0" />
+      <stop offset="0.5385" stop-color="#0099F9" />
+      <stop offset="0.9234" stop-color="#0291EB" />
+    </linearGradient>
+    <linearGradient id="sber_p2" x1="6.24074" y1="11.9662" x2="10.9607" y2="10.8719" gradientUnits="userSpaceOnUse">
+      <stop offset="0.1226" stop-color="#A3CD39" />
+      <stop offset="0.2846" stop-color="#86C339" />
+      <stop offset="0.8693" stop-color="#21A038" />
+    </linearGradient>
+    <linearGradient id="sber_p3" x1="6.3555" y1="1.08107" x2="10.2742" y2="2.32151" gradientUnits="userSpaceOnUse">
+      <stop offset="0.0566" stop-color="#0291EB" />
+      <stop offset="0.79" stop-color="#0C8ACB" />
+    </linearGradient>
+    <linearGradient id="sber_p4" x1="2.14198" y1="11.3327" x2="6.34563" y2="12.944" gradientUnits="userSpaceOnUse">
+      <stop offset="0.1324" stop-color="#F2E913" />
+      <stop offset="0.5306" stop-color="#D9E01F" />
+      <stop offset="0.9829" stop-color="#A3CD39" />
+    </linearGradient>
+    <linearGradient id="sber_p5" x1="1.2123" y1="6.87491" x2="2.84911" y2="2.50666" gradientUnits="userSpaceOnUse">
+      <stop offset="0.0698" stop-color="#A3CD39" />
+      <stop offset="0.2599" stop-color="#81C55F" />
+      <stop offset="0.9216" stop-color="#0FA8E0" />
+    </linearGradient>
+    <clipPath id="sber_clip">
+      <rect width="13.4737" height="13.4737" fill="white" />
+    </clipPath>
+    <clipPath id="tbank_clip">
+      <rect width="14.5395" height="14.5395" fill="white" />
+    </clipPath>
+  </defs>
 </svg>

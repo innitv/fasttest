@@ -67,6 +67,7 @@ export function FormaCheckoutScreen({
         backgroundColor: "var(--t-surface-background)",
         color: "var(--t-text-primary)",
         fontFamily: "var(--t-font-family)",
+        paddingTop: "var(--cjm-safe-top, 0px)",
       }}
     >
       {/* Шапка */}
@@ -436,7 +437,7 @@ export function FormaCheckoutScreen({
       <footer
         className="shrink-0 flex flex-col gap-2"
         style={{
-          padding: "8px var(--t-page-padding) 16px",
+          padding: "8px var(--t-page-padding) calc(16px + var(--cjm-safe-bottom, 0px))",
           backgroundColor: "var(--t-surface-background)",
         }}
       >
@@ -480,7 +481,7 @@ export function FormaCheckoutScreen({
                 backgroundColor: "var(--t-surface-background)",
                 borderTopLeftRadius: 24,
                 borderTopRightRadius: 24,
-                padding: "8px 16px 28px",
+                padding: "8px 16px calc(20px + var(--cjm-safe-bottom, 0px))",
               }}
             >
               <div

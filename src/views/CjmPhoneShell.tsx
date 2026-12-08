@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import type { DemoStage } from "./demo-flow";
 
@@ -22,24 +22,27 @@ export function CjmPhoneShell({ stage, children }: Props) {
 
   return (
     <div
-      style={{
-        width: 390,
-        height: 844,
-        borderRadius: 42,
-        overflow: "hidden",
-        backgroundColor: isDarkHeader ? "#005BFF" : "#F5F5F5",
-      }}
+      style={
+        {
+          width: 390,
+          height: 844,
+          borderRadius: 42,
+          overflow: "hidden",
+          backgroundColor: isDarkHeader ? "#005BFF" : "#F5F5F5",
+          "--cjm-safe-top": "44px",
+          "--cjm-safe-bottom": "22px",
+        } as CSSProperties
+      }
       className="relative flex flex-col shadow-xl border border-black/10"
     >
-      {/* iOS Status Bar (44px) */}
+      {/* iOS Status Bar (44px, оверлей поверх фона и затемнения шторки) */}
       <div
         aria-hidden="true"
         data-testid="ios-status-bar"
-        className="shrink-0 flex items-center justify-between select-none"
+        className="pointer-events-none absolute inset-x-0 top-0 z-35 flex items-center justify-between select-none"
         style={{
           height: 44,
           padding: "14px 24px 8px",
-          backgroundColor: isDarkHeader ? "#005BFF" : "#F5F5F5",
           color: fg,
         }}
       >

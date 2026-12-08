@@ -86,6 +86,8 @@ export function FormaPhoneScreen({
         backgroundColor: "var(--t-surface-background)",
         color: "var(--t-text-primary)",
         fontFamily: "var(--t-font-family)",
+        paddingTop: "var(--cjm-safe-top, 0px)",
+        paddingBottom: "var(--cjm-safe-bottom, 0px)",
       }}
     >
       {/* Шапка: круглая кнопка назад + «Оплата по номеру» */}

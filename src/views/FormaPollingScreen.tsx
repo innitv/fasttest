@@ -22,6 +22,7 @@ export function FormaPollingScreen({ payload, onSkipToPaid, onBack }: Props) {
         backgroundColor: "var(--t-surface-background)",
         color: "var(--t-text-primary)",
         fontFamily: "var(--t-font-family)",
+        paddingTop: "var(--cjm-safe-top, 0px)",
       }}
     >
       {/* Шапка: круглая кнопка назад + «Проверка оплаты» */}

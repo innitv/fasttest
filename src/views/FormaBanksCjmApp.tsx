@@ -326,7 +326,7 @@ export function FormaBanksCjmApp() {
         minHeight: "100dvh",
         backgroundColor: "#EFEFF2",
         color: "#121212",
-        fontFamily: '"Inter", system-ui, -apple-system, sans-serif',
+        fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
       }}
       className="flex flex-col"
     >

@@ -5,7 +5,7 @@ import { loadTenant } from "@demo/theme/tenant-loader";
 import type { TenantConfig } from "@demo/theme/tenant.schema";
 import { useTenantFontFace } from "@demo/theme/useTenantFontFace";
 import type { DemoStage } from "./demo-flow";
-import { CjmPhoneShell } from "./CjmPhoneShell";
+import { CjmShowcaseLayout } from "./CjmShowcaseLayout";
 import type { ForcedState } from "./screen-props";
 import { ScreenHost } from "./ScreenHost";
 
@@ -195,94 +195,52 @@ export function A3CjmApp() {
     setInstanceKey((k) => k + 1);
   }
 
-  if (!builtTheme) {
-    return <div style={{ minHeight: "100dvh", backgroundColor: "#EFEFF2" }} />;
-  }
+  const tabs = useMemo(
+    () => STAGES.map((s) => ({ id: s.id, label: s.short })),
+    [],
+  );
 
   return (
-    <div
-      style={{
-        minHeight: "100dvh",
-        backgroundColor: "#EFEFF2",
-        color: "#121212",
-        fontFamily: "var(--t-font-family, sans-serif)",
-      }}
-      className="flex flex-col"
+    <CjmShowcaseLayout
+      badge="FORMA · РЕЛЬСЫ FASTTEST"
+      subtitle="ScreenHost + PhoneFrame + PhoneGateBlock + PushBanner + общие экраны банка"
+      tabs={tabs}
+      activeTabId={stageId}
+      onSelectTab={switchStage}
+      headerActions={
+        stageId === 4 ? (
+          <button
+            type="button"
+            onClick={() => {
+              setIsRepeatVisit((v) => !v);
+              setInstanceKey((k) => k + 1);
+            }}
+            className="px-3 py-1.5 rounded-[10px] bg-white/15 hover:bg-white/25 text-[12px] font-medium text-white cursor-pointer"
+          >
+            {isRepeatVisit ? "2-й визит (без промо)" : "1-й визит (+5% кешбэк)"}
+          </button>
+        ) : null
+      }
+      onReset={() => switchStage(stageId)}
+      liveStage={liveStage}
+      phone={
+        builtTheme ? (
+          <ScreenHost
+            key={`${stageId}-${isRepeatVisit}-${instanceKey}`}
+            theme={builtTheme}
+            forcedState={forcedState}
+            showHandoff={false}
+            initialStage={initialStage}
+            onStageChange={setLiveStage}
+          />
+        ) : (
+          <div className="h-full w-full flex items-center justify-center text-[13px] text-[#6E6E73]">
+            Загрузка…
+          </div>
+        )
+      }
     >
-      {/* Верхняя панель переключения 5 этапов */}
-      <header className="w-full px-4 py-3 bg-[#15191E] text-white border-b border-white/10">
-        <div className="max-w-[1160px] mx-auto flex flex-col gap-3">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <span className="text-[13px] font-bold tracking-tight px-2.5 py-0.5 rounded-[8px] bg-white text-[#121212]">
-                FORMA · РЕЛЬСЫ FASTTEST
-              </span>
-              <span className="text-[13px] text-white/75">
-                ScreenHost + PhoneFrame + PhoneGateBlock + PushBanner + общие экраны банка
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
-              {stageId === 4 && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsRepeatVisit((v) => !v);
-                    setInstanceKey((k) => k + 1);
-                  }}
-                  className="px-3 py-1.5 rounded-[10px] bg-white/15 hover:bg-white/25 text-[12px] font-medium text-white cursor-pointer"
-                >
-                  {isRepeatVisit ? "2-й визит (без промо)" : "1-й визит (+5% кешбэк)"}
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={() => switchStage(stageId)}
-                className="px-3 py-1.5 rounded-[10px] bg-white/10 hover:bg-white/20 text-[12px] font-medium text-white cursor-pointer"
-              >
-                Сбросить сценарий
-              </button>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            {STAGES.map((s) => {
-              const active = s.id === stageId;
-              return (
-                <button
-                  key={s.id}
-                  type="button"
-                  onClick={() => switchStage(s.id)}
-                  className={`px-3 py-1.5 rounded-[10px] text-[12px] font-semibold cursor-pointer ${
-                    active
-                      ? "bg-[#005BFF] text-white"
-                      : "bg-white/10 text-white/85 hover:bg-white/15"
-                  }`}
-                >
-                  {s.short}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </header>
-
-      {/* Рабочая область: слева настоящий PhoneFrame + ScreenHost, справа CJM-управление */}
-      <main className="flex-1 max-w-[1160px] w-full mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-[410px_1fr] gap-8 items-start">
-        <div className="flex justify-center">
-          <CjmPhoneShell stage={liveStage}>
-            <ScreenHost
-              key={`${stageId}-${isRepeatVisit}-${instanceKey}`}
-              theme={builtTheme}
-              forcedState={forcedState}
-              showHandoff={false}
-              initialStage={initialStage}
-              onStageChange={setLiveStage}
-            />
-          </CjmPhoneShell>
-        </div>
-
-        <aside className="flex flex-col gap-5">
-          <div className="p-6 rounded-[20px] bg-white border border-black/10 flex flex-col gap-4">
+      <div className="p-6 rounded-[20px] bg-white border border-black/10 flex flex-col gap-4">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#EFEFF2] text-[#6E6E73]">
                 {stage.short}
@@ -342,8 +300,6 @@ export function A3CjmApp() {
               ))}
             </div>
           </div>
-        </aside>
-      </main>
-    </div>
+    </CjmShowcaseLayout>
   );
 }

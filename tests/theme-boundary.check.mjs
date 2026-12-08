@@ -197,6 +197,7 @@ const OUR_SURFACES = new Set([
   "NdflkaBanksCjmApp.tsx",
   "CjmPhoneShell.tsx",
   "CjmStagePresetsCard.tsx",
+  "CjmShowcaseLayout.tsx",
   // Экраны банка — наша сторона: собственный слой `--bank-*`, тему
   // подрядчика не читают. Донорский градиент задан стопами в файле.
   "BankSuccessScreen.tsx",

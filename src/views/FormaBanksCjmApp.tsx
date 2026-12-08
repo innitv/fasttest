@@ -5,6 +5,7 @@ import { loadTenant } from "@demo/theme/tenant-loader";
 import { OZON_METHOD_ID, type TenantConfig } from "@demo/theme/tenant.schema";
 import { useTenantFontFace } from "@demo/theme/useTenantFontFace";
 import type { DemoStage } from "./demo-flow";
+import { CjmPhoneShell } from "./CjmPhoneShell";
 import { FormaStageContext } from "./FormaStageContext";
 import type { ForcedState } from "./screen-props";
 import { ScreenHost } from "./ScreenHost";
@@ -375,16 +376,7 @@ export function FormaBanksCjmApp() {
       {/* Рабочая область: слева телефон, справа кнопки-кейсы */}
       <main className="flex-1 max-w-[1160px] w-full mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-[410px_1fr] gap-8 items-start">
         <div className="flex justify-center">
-          <div
-            style={{
-              width: 390,
-              height: 844,
-              borderRadius: 42,
-              overflow: "hidden",
-              backgroundColor: "#F5F5F5",
-            }}
-            className="shadow-xl border border-black/10"
-          >
+          <CjmPhoneShell stage={liveStage}>
             {activeTheme ? (
               <FormaStageContext.Provider value={formaStageValue}>
                 <ScreenHost
@@ -402,7 +394,7 @@ export function FormaBanksCjmApp() {
                 Загрузка…
               </div>
             )}
-          </div>
+          </CjmPhoneShell>
         </div>
 
         <aside className="flex flex-col gap-5">

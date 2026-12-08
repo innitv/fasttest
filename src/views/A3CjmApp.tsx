@@ -5,6 +5,7 @@ import { loadTenant } from "@demo/theme/tenant-loader";
 import type { TenantConfig } from "@demo/theme/tenant.schema";
 import { useTenantFontFace } from "@demo/theme/useTenantFontFace";
 import type { DemoStage } from "./demo-flow";
+import { CjmPhoneShell } from "./CjmPhoneShell";
 import type { ForcedState } from "./screen-props";
 import { ScreenHost } from "./ScreenHost";
 
@@ -268,15 +269,7 @@ export function A3CjmApp() {
       {/* Рабочая область: слева настоящий PhoneFrame + ScreenHost, справа CJM-управление */}
       <main className="flex-1 max-w-[1160px] w-full mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-[410px_1fr] gap-8 items-start">
         <div className="flex justify-center">
-          <div
-            style={{
-              width: 390,
-              height: 844,
-              borderRadius: 42,
-              overflow: "hidden",
-            }}
-            className="shadow-xl border border-black/10"
-          >
+          <CjmPhoneShell stage={liveStage}>
             <ScreenHost
               key={`${stageId}-${isRepeatVisit}-${instanceKey}`}
               theme={builtTheme}
@@ -285,7 +278,7 @@ export function A3CjmApp() {
               initialStage={initialStage}
               onStageChange={setLiveStage}
             />
-          </div>
+          </CjmPhoneShell>
         </div>
 
         <aside className="flex flex-col gap-5">

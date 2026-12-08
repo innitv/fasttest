@@ -289,7 +289,6 @@ export function FormaBanksCjmApp() {
         setForcedState(null);
         setInstanceKey((k) => k + 1);
       }
-      setSheetSignal((s) => s + 1);
     },
     [liveStage],
   );
@@ -302,7 +301,6 @@ export function FormaBanksCjmApp() {
         setForcedState(null);
         setInstanceKey((k) => k + 1);
       }
-      setSheetSignal((s) => s + 1);
     },
     [liveStage],
   );

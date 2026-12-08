@@ -606,8 +606,8 @@ export function FormaCheckoutScreen({
 
               <div style={{ marginTop: 10 }}>
                 <PrimaryButton
-                  label="Продолжить"
-                  loadingLabel="Продолжить"
+                  label="Выбрать"
+                  loadingLabel="Выбрать"
                   state="default"
                   onClick={() => setSheetOpen(false)}
                 />

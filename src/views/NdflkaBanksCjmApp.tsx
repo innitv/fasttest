@@ -173,6 +173,7 @@ const STAGE_PRESETS: StagePreset[] = [
 
 const PRELOAD_IMAGES = [
   "/cjm/method-phone-white.svg",
+  "/cjm/sbp.svg",
   "/cjm/sbp-qr-screen.png",
   "/cjm/banks/sber.svg",
   "/cjm/banks/vtb.svg",
@@ -216,17 +217,25 @@ function warmNdflkaAssets(): void {
 
 function applyVariantToNdflka(base: TenantConfig, variant: SheetVariant): TenantConfig {
   const clone: TenantConfig = structuredClone(base);
-  clone.payment_list.methods = clone.payment_list.methods.map((m) =>
-    m.id === OZON_METHOD_ID
-      ? {
-          ...m,
-          label: variant.label,
-          caption: variant.caption,
-          logo_src: variant.logoSrc,
-          logo_src_extra: variant.logoExtra,
-        }
-      : m,
-  );
+  clone.payment_list.methods = clone.payment_list.methods.map((m) => {
+    if (m.id === "sbp") {
+      return {
+        ...m,
+        label: "СБП",
+        logo_src: "/cjm/sbp.svg",
+      };
+    }
+    if (m.id === OZON_METHOD_ID) {
+      return {
+        ...m,
+        label: variant.label,
+        caption: variant.caption,
+        logo_src: variant.logoSrc,
+        logo_src_extra: variant.logoExtra,
+      };
+    }
+    return m;
+  });
   return clone;
 }
 

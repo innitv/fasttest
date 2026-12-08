@@ -52,12 +52,16 @@ export function OrderTrackerScreen({
   }, [formaStage, formaStage?.stageId]);
 
   useEffect(() => {
+    if (ctaState === "sent") {
+      setSheetOpen(false);
+      return;
+    }
     const signal = formaStage?.openPaymentSheetSignal ?? 0;
     if (signal > 0 && signal !== lastSheetSignalRef.current) {
       lastSheetSignalRef.current = signal;
       setSheetOpen(true);
     }
-  }, [formaStage?.openPaymentSheetSignal]);
+  }, [ctaState, formaStage?.openPaymentSheetSignal]);
 
   if (!tracker) return null;
 
@@ -444,7 +448,7 @@ export function OrderTrackerScreen({
           окне 1091, снизу остаётся 267). Снизу он приезжал бы «как у всех
           остальных тем» — и это была бы чужая модель подачи. */}
       <AnimatePresence>
-        {sheetOpen ? (
+        {sheetOpen && ctaState !== "sent" ? (
           <Fragment key="tracker-sheet">
             <m.div
               className="absolute inset-0 z-30"
@@ -593,7 +597,8 @@ export function OrderTrackerScreen({
                   : tenant.payment_list.methods
                 ).map((item, index) => {
                   const active = item.id === selectedMethod;
-                  const showTextBesideIcon = item.id === OZON_METHOD_ID && Boolean(item.logo_src);
+                  const showTextBesideIcon =
+                    (item.id === OZON_METHOD_ID || item.id === "sbp") && Boolean(item.logo_src);
                   const iconsOnRight = item.id === OZON_METHOD_ID && item.caption === "__icons_right__";
                   return (
                     <button
@@ -683,15 +688,15 @@ export function OrderTrackerScreen({
                     onClick={() => setExpandedMethods(true)}
                     className="flex w-full items-center justify-center"
                     style={{
-                      height: "var(--t-method-button-height)",
+                      height: "48px",
                       minHeight: "var(--k-tap-min)",
-                      marginTop: "12px",
-                      padding: "0 24px",
+                      marginTop: "10px",
+                      padding: "0 14px",
                       borderRadius: "var(--t-radius-control)",
                       border: "none",
                       background: "var(--t-secondary-fill)",
                       color: "var(--t-secondary-text)",
-                      fontSize: "var(--t-font-body)",
+                      fontSize: "14px",
                       fontWeight: "var(--t-emphasis-weight)",
                       cursor: "pointer",
                     }}

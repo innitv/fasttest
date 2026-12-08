@@ -10,6 +10,7 @@ import {
   type LoadFailure,
 } from "@demo/theme/tenant-loader";
 import { tenantSchema, type TenantConfig } from "@demo/theme/tenant.schema";
+import { useTenantFontFace } from "@demo/theme/useTenantFontFace";
 import { ConfigErrorView } from "@demo/views/ConfigErrorView";
 import { LauncherView } from "@demo/views/LauncherView";
 import { StubView } from "@demo/views/StubView";
@@ -117,16 +118,7 @@ export function App() {
    * описания разных подрядчиков копились бы в head одной сессии.
    */
   const fontFaceCss = route.kind === "screen" ? route.theme.fontFaceCss : null;
-  useEffect(() => {
-    if (!fontFaceCss) return;
-    const node = document.createElement("style");
-    node.dataset.tenantFonts = "";
-    node.textContent = fontFaceCss;
-    document.head.appendChild(node);
-    return () => {
-      node.remove();
-    };
-  }, [fontFaceCss]);
+  useTenantFontFace(fontFaceCss);
 
   /*
    * Пока тема не приехала — пустая поверхность в цвет страницы. Спиннер на

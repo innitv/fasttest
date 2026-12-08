@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { buildTheme, type BuiltTheme } from "@demo/theme/build-theme";
 import { loadTenant } from "@demo/theme/tenant-loader";
-import type { TenantConfig } from "@demo/theme/tenant.schema";
+import { OZON_METHOD_ID, type TenantConfig } from "@demo/theme/tenant.schema";
+import { useTenantFontFace } from "@demo/theme/useTenantFontFace";
 import type { DemoStage } from "./demo-flow";
 import { FormaStageContext } from "./FormaStageContext";
 import type { ForcedState } from "./screen-props";
@@ -23,6 +24,13 @@ interface CategoryMeta {
   label: string;
   description: string;
   variants: SheetVariant[];
+}
+
+interface StagePreset {
+  label: string;
+  stage: DemoStage;
+  forced: ForcedState;
+  sheet: boolean;
 }
 
 const CATEGORIES: CategoryMeta[] = [
@@ -119,11 +127,74 @@ const CATEGORIES: CategoryMeta[] = [
   },
 ];
 
+const STAGE_PRESETS: StagePreset[] = [
+  { label: "Чекаут", stage: "contractor", forced: null, sheet: false },
+  { label: "Шторка способа оплаты", stage: "contractor", forced: null, sheet: true },
+  { label: "Выберите банк", stage: "bank_select", forced: null, sheet: false },
+  { label: "Оплата по номеру", stage: "ozon_rail", forced: null, sheet: false },
+  { label: "Пуш поверх экрана", stage: "push", forced: "cta_sent", sheet: false },
+  { label: "Ozon Банк · Оплата", stage: "bank_payment", forced: null, sheet: false },
+  { label: "Ozon Банк · Успех", stage: "bank_success", forced: null, sheet: false },
+  { label: "Успех в FORMA", stage: "paid", forced: null, sheet: false },
+];
+
+const PRELOAD_IMAGES = [
+  "/cjm/method-phone.svg",
+  "/cjm/method-multibank.svg",
+  "/cjm/method-a3pay.svg",
+  "/cjm/sbp.svg",
+  "/cjm/card.svg",
+  "/cjm/nike-air-max.png",
+  "/cjm/hoodie-heavyweight.png",
+  "/cjm/banks/sber.svg",
+  "/cjm/banks/vtb.svg",
+  "/cjm/banks/tbank.svg",
+  "/cjm/banks/alfa.svg",
+  "/cjm/banks/ozon.svg",
+  "/cjm/banks/yandex.svg",
+  "/cjm/banks/wb.svg",
+  "/cjm/banks/raif.svg",
+];
+
+const FORMA_FONT_URL = "/tenants/ndflka/inter-variable.woff2";
+
+let assetsWarmed = false;
+
+/**
+ * Прогревает чанки экранов, шрифт Inter и все SVG/PNG-иконки параллельно,
+ * чтобы переключение кейсов и переходы по экранам происходили без задержек.
+ */
+function warmFormaBanksAssets(): void {
+  if (assetsWarmed || typeof window === "undefined") return;
+  assetsWarmed = true;
+
+  void import("./FormaCheckoutScreen");
+  void import("./FormaBanksScreen");
+  void import("./FormaPhoneScreen");
+  void import("./FormaPollingScreen");
+
+  if (!document.querySelector(`link[rel="preload"][href="${FORMA_FONT_URL}"]`)) {
+    const link = document.createElement("link");
+    link.rel = "preload";
+    link.as = "font";
+    link.type = "font/woff2";
+    link.crossOrigin = "anonymous";
+    link.href = FORMA_FONT_URL;
+    document.head.appendChild(link);
+  }
+
+  for (const src of PRELOAD_IMAGES) {
+    const img = new Image();
+    img.decoding = "async";
+    img.src = src;
+  }
+}
+
 function applyVariantToTenant(base: TenantConfig, variant: SheetVariant): TenantConfig {
   const clone: TenantConfig = structuredClone(base);
-  clone.payment_list.default_selected = "ozon";
+  clone.payment_list.default_selected = OZON_METHOD_ID;
   clone.payment_list.methods = clone.payment_list.methods.map((m) =>
-    m.id === "ozon"
+    m.id === OZON_METHOD_ID
       ? {
           ...m,
           label: variant.label,
@@ -146,6 +217,7 @@ export function FormaBanksCjmApp() {
   const [sheetSignal, setSheetSignal] = useState(0);
 
   useEffect(() => {
+    warmFormaBanksAssets();
     let cancelled = false;
     loadTenant("?tenant=forma").then((loaded) => {
       if (!cancelled) setBaseTenant(loaded.theme.tenant);
@@ -155,47 +227,76 @@ export function FormaBanksCjmApp() {
     };
   }, []);
 
+  const themesByVariantId = useMemo<Record<string, BuiltTheme>>(() => {
+    if (!baseTenant) return {};
+    const map: Record<string, BuiltTheme> = {};
+    for (const cat of CATEGORIES) {
+      for (const variant of cat.variants) {
+        map[variant.id] = buildTheme(applyVariantToTenant(baseTenant, variant));
+      }
+    }
+    return map;
+  }, [baseTenant]);
+
   const category = CATEGORIES.find((c) => c.id === categoryId) ?? CATEGORIES[0];
   const activeVariant =
     category.variants.find((v) => v.id === variantId) ?? category.variants[0];
+  const activeTheme = themesByVariantId[activeVariant.id] ?? null;
 
-  const builtTheme: BuiltTheme | null = useMemo(() => {
-    if (!baseTenant) return null;
-    return buildTheme(applyVariantToTenant(baseTenant, activeVariant));
-  }, [baseTenant, activeVariant]);
+  useTenantFontFace(activeTheme?.fontFaceCss ?? null);
 
-  function selectCategory(nextId: CategoryId) {
-    const nextCat = CATEGORIES.find((c) => c.id === nextId) ?? CATEGORIES[0];
-    setCategoryId(nextId);
-    setVariantId(nextCat.variants[0].id);
-    setInitialStage(null);
-    setForcedState(null);
-    setInstanceKey((k) => k + 1);
-    setSheetSignal((s) => s + 1);
-  }
-
-  function selectVariant(nextVariantId: string) {
-    setVariantId(nextVariantId);
-    if (liveStage !== "contractor") {
-      setInitialStage(null);
-      setForcedState(null);
+  const applyPreset = useCallback(
+    (nextStage: DemoStage | null, nextForced: ForcedState, openSheet = false) => {
+      setInitialStage(nextStage);
+      setForcedState(nextForced);
       setInstanceKey((k) => k + 1);
-    }
-    setSheetSignal((s) => s + 1);
-  }
+      if (openSheet) {
+        setSheetSignal((s) => s + 1);
+      }
+    },
+    [],
+  );
 
-  function applyPreset(nextStage: DemoStage | null, nextForced: ForcedState, openSheet = false) {
-    setInitialStage(nextStage);
-    setForcedState(nextForced);
-    setInstanceKey((k) => k + 1);
-    if (openSheet) {
+  const selectCategory = useCallback(
+    (nextId: CategoryId) => {
+      const nextCat = CATEGORIES.find((c) => c.id === nextId) ?? CATEGORIES[0];
+      setCategoryId(nextId);
+      setVariantId(nextCat.variants[0].id);
+      if (liveStage !== "contractor") {
+        setInitialStage(null);
+        setForcedState(null);
+        setInstanceKey((k) => k + 1);
+      }
       setSheetSignal((s) => s + 1);
-    }
-  }
+    },
+    [liveStage],
+  );
 
-  if (!builtTheme) {
-    return <div style={{ minHeight: "100dvh", backgroundColor: "#EFEFF2" }} />;
-  }
+  const selectVariant = useCallback(
+    (nextVariantId: string) => {
+      setVariantId(nextVariantId);
+      if (liveStage !== "contractor") {
+        setInitialStage(null);
+        setForcedState(null);
+        setInstanceKey((k) => k + 1);
+      }
+      setSheetSignal((s) => s + 1);
+    },
+    [liveStage],
+  );
+
+  const formaStageValue = useMemo(
+    () => ({
+      stageId: 1 as const,
+      isRepeatVisit: false,
+      onSelectStage: () => {},
+      onToggleRepeat: () => {},
+      onReset: () => applyPreset(null, null, false),
+      openPaymentSheetSignal: sheetSignal,
+      showMobileMenu: false,
+    }),
+    [applyPreset, sheetSignal],
+  );
 
   return (
     <div
@@ -203,7 +304,7 @@ export function FormaBanksCjmApp() {
         minHeight: "100dvh",
         backgroundColor: "#EFEFF2",
         color: "#121212",
-        fontFamily: "var(--t-font-family, sans-serif)",
+        fontFamily: '"Inter", system-ui, -apple-system, sans-serif',
       }}
       className="flex flex-col"
     >
@@ -259,30 +360,27 @@ export function FormaBanksCjmApp() {
               height: 844,
               borderRadius: 42,
               overflow: "hidden",
+              backgroundColor: "#F5F5F5",
             }}
             className="shadow-xl border border-black/10"
           >
-            <FormaStageContext.Provider
-              value={{
-                stageId: 1,
-                isRepeatVisit: false,
-                onSelectStage: () => {},
-                onToggleRepeat: () => {},
-                onReset: () => applyPreset(null, null, false),
-                openPaymentSheetSignal: sheetSignal,
-                showMobileMenu: false,
-              }}
-            >
-              <ScreenHost
-                key={`${categoryId}-${variantId}-${instanceKey}`}
-                theme={builtTheme}
-                forcedState={forcedState}
-                showHandoff={false}
-                initialStage={initialStage}
-                onStageChange={setLiveStage}
-                bankSelectFirst
-              />
-            </FormaStageContext.Provider>
+            {activeTheme ? (
+              <FormaStageContext.Provider value={formaStageValue}>
+                <ScreenHost
+                  key={instanceKey}
+                  theme={activeTheme}
+                  forcedState={forcedState}
+                  showHandoff={false}
+                  initialStage={initialStage}
+                  onStageChange={setLiveStage}
+                  bankSelectFirst
+                />
+              </FormaStageContext.Provider>
+            ) : (
+              <div className="h-full w-full flex items-center justify-center text-[13px] text-[#6E6E73]">
+                Загрузка…
+              </div>
+            )}
           </div>
         </div>
 
@@ -319,6 +417,7 @@ export function FormaBanksCjmApp() {
                       alt=""
                       width={38}
                       height={38}
+                      decoding="async"
                       style={{ width: 38, height: 38, flexShrink: 0 }}
                     />
                     <div className="flex-1 min-w-0">
@@ -344,16 +443,7 @@ export function FormaBanksCjmApp() {
               Быстрый переход по экранам сценария
             </h2>
             <div className="flex flex-wrap gap-2">
-              {[
-                { label: "Чекаут", stage: "contractor" as DemoStage, forced: null as ForcedState, sheet: false },
-                { label: "Шторка способа оплаты", stage: "contractor" as DemoStage, forced: null as ForcedState, sheet: true },
-                { label: "Выберите банк", stage: "bank_select" as DemoStage, forced: null as ForcedState, sheet: false },
-                { label: "Оплата по номеру", stage: "ozon_rail" as DemoStage, forced: null as ForcedState, sheet: false },
-                { label: "Пуш поверх экрана", stage: "push" as DemoStage, forced: "cta_sent" as ForcedState, sheet: false },
-                { label: "Ozon Банк · Оплата", stage: "bank_payment" as DemoStage, forced: null as ForcedState, sheet: false },
-                { label: "Ozon Банк · Успех", stage: "bank_success" as DemoStage, forced: null as ForcedState, sheet: false },
-                { label: "Успех в FORMA", stage: "paid" as DemoStage, forced: null as ForcedState, sheet: false },
-              ].map((p) => (
+              {STAGE_PRESETS.map((p) => (
                 <button
                   key={p.label}
                   type="button"

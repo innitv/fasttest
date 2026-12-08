@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { buildTheme, type BuiltTheme } from "@demo/theme/build-theme";
 import { loadTenant } from "@demo/theme/tenant-loader";
 import type { TenantConfig } from "@demo/theme/tenant.schema";
+import { useTenantFontFace } from "@demo/theme/useTenantFontFace";
 import type { DemoStage } from "./demo-flow";
 import type { ForcedState } from "./screen-props";
 import { ScreenHost } from "./ScreenHost";
@@ -174,6 +175,8 @@ export function A3CjmApp() {
     const configured = applyStageToTenant(baseTenant, stageId, isRepeatVisit);
     return buildTheme(configured);
   }, [baseTenant, stageId, isRepeatVisit]);
+
+  useTenantFontFace(builtTheme?.fontFaceCss ?? null);
 
   const stage = STAGES.find((s) => s.id === stageId) ?? STAGES[0];
 

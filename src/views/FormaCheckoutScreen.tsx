@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, m } from "framer-motion";
 
 import { PrimaryButton } from "@demo/components/PrimaryButton";
 import { formatMoney, resolveCtaLabel } from "@demo/content/copy";
 import { FORMA_STAGES } from "@demo/theme/forma-stages";
+import { OZON_METHOD_ID } from "@demo/theme/tenant.schema";
 import { useFormaStage } from "./FormaStageContext";
 import type { ScreenProps } from "./screen-props";
 import { SHEET_OVERLAY_SPEC, SHEET_SCRIM_SPEC } from "./stage-motion";
@@ -30,6 +31,7 @@ export function FormaCheckoutScreen({
   const [sheetOpen, setSheetOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const formaStage = useFormaStage();
+  const lastSheetSignalRef = useRef(0);
 
   const itemsCount = sneakerQty + hoodieQty;
   const fullPrice = sneakerQty * 799000 + hoodieQty * 350000;
@@ -42,10 +44,15 @@ export function FormaCheckoutScreen({
   }, [onSelectAmount, payable]);
 
   useEffect(() => {
-    if (formaStage?.openPaymentSheetSignal) {
+    const signal = formaStage?.openPaymentSheetSignal ?? 0;
+    if (signal > 0 && signal !== lastSheetSignalRef.current) {
+      lastSheetSignalRef.current = signal;
+      if (selectedMethod !== OZON_METHOD_ID) {
+        onSelectMethod(OZON_METHOD_ID);
+      }
       setSheetOpen(true);
     }
-  }, [formaStage?.openPaymentSheetSignal]);
+  }, [formaStage?.openPaymentSheetSignal, onSelectMethod, selectedMethod]);
 
   const activeMethod =
     tenant.payment_list.methods.find((m) => m.id === selectedMethod) ??

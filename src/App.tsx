@@ -60,6 +60,7 @@ const PATH_ROUTES: Record<string, { tenant: string; archetype: TenantConfig["arc
  */
 const LAUNCHER_PATH = "/__launcher";
 const CJM_PATH = "/cjm";
+const FORMA_BANKS_PATH = "/forma-banks";
 const A3CjmApp = lazy(() =>
   import("@demo/views/A3CjmApp").then((m) => ({ default: m.A3CjmApp })),
 );
@@ -188,6 +189,7 @@ export function App() {
           forcedState={route.forcedState}
           showHandoff={route.showHandoff}
           initialStage={route.initialStage}
+          bankSelectFirst={route.bankSelectFirst}
         />
       </FormaStageContext.Provider>
     );
@@ -215,6 +217,7 @@ type Route =
       forcedState: ForcedState;
       showHandoff: boolean;
       initialStage: DemoStage | null;
+      bankSelectFirst?: boolean;
     };
 
 /** Нормализуем путь: убираем хвостовой слэш (кроме корня), нижний регистр. */
@@ -232,6 +235,29 @@ async function resolveRoute(pathname: string, search: string): Promise<Route> {
   }
   if (path === CJM_PATH) {
     return { kind: "cjm" };
+  }
+  if (path === FORMA_BANKS_PATH) {
+    const resolved = await resolveScreen(
+      buildContentSearch({ tenant: "forma", archetype: "forma_checkout" }, search),
+    );
+    if (resolved.kind === "screen") {
+      const configured = structuredClone(resolved.theme.tenant);
+      configured.payment_list.methods = configured.payment_list.methods.map((m) =>
+        m.id === "ozon"
+          ? {
+              ...m,
+              label: "Оплата в приложении банка",
+              caption: "По номеру телефона · без ввода карты",
+            }
+          : m,
+      );
+      return {
+        ...resolved,
+        theme: buildTheme(configured),
+        bankSelectFirst: true,
+      };
+    }
+    return resolved;
   }
 
   // Прямая ссылка подрядчика: путь задаёт тему и архетип, query уточняет состояние.

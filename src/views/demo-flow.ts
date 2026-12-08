@@ -28,6 +28,7 @@ export type DemoStage =
   | "home_push"
   | "app_splash"
   | "contractor"
+  | "bank_select"
   | "ozon_rail"
   | "push"
   | "splash"
@@ -41,6 +42,7 @@ export const DEMO_STAGES: readonly DemoStage[] = [
   "home_push",
   "app_splash",
   "contractor",
+  "bank_select",
   "ozon_rail",
   "push",
   "splash",

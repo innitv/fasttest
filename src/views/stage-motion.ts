@@ -85,7 +85,11 @@ export function transitionFor(prev: DemoStage | null, next: DemoStage): Transiti
   if (prev === "push" && next === "splash") return "sheet-up";
   // Дисмисс пуша (свайп вверх): баннер уже уехал сам, экран под ним статичен.
   if (prev === "push") return "none";
-  // Stack-навигация архетипа B: отдельный экран оплаты Uchi.
+  // Stack-навигация архетипа B: отдельный экран оплаты Uchi и выбор банка.
+  if (prev === "contractor" && next === "bank_select") return "push-forward";
+  if (prev === "bank_select" && next === "ozon_rail") return "push-forward";
+  if (prev === "bank_select" && next === "contractor") return "push-back";
+  if (prev === "ozon_rail" && next === "bank_select") return "push-back";
   if (prev === "contractor" && next === "ozon_rail") return "push-forward";
   if (prev === "ozon_rail" && next === "contractor") return "push-back";
   // Согласованные переходы внутри банка.

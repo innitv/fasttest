@@ -40,6 +40,9 @@ const FormaPhoneScreen = lazy(() =>
 const FormaPollingScreen = lazy(() =>
   import("./FormaPollingScreen").then((m) => ({ default: m.FormaPollingScreen })),
 );
+const FormaBanksScreen = lazy(() =>
+  import("./FormaBanksScreen").then((m) => ({ default: m.FormaBanksScreen })),
+);
 
 /*
  * Экраны подрядчика грузятся ПО ТРЕБОВАНИЮ, а не все разом.
@@ -125,6 +128,8 @@ interface Props {
   initialStage: DemoStage | null;
   /** Колбэк для CJM-стенда, отслеживающего текущую стадию. */
   onStageChange?: (stage: DemoStage) => void;
+  /** Включает промежуточный шаг «Выберите банк» перед вводом номера (`/forma-banks`). */
+  bankSelectFirst?: boolean;
 }
 
 /**
@@ -149,6 +154,7 @@ export function ScreenHost({
   showHandoff,
   initialStage,
   onStageChange,
+  bankSelectFirst = false,
 }: Props) {
   const { tenant, bankPayload } = theme;
   const timings = tenant.demo.timings;
@@ -344,13 +350,19 @@ export function ScreenHost({
   const handleOzonRailBack = useCallback(() => {
     clearTimers();
     setPhoneChecking(false);
+    if (bankSelectFirst && tenant.archetype === "forma_checkout") {
+      setStage("bank_select");
+      setPhoneError(null);
+      setCtaState("default");
+      return;
+    }
     setStage("contractor");
     // Навигационная модель: на экране подписки нет выбранного способа,
     // а на двухшаговом чекауте FORMA оставляем выбранный «Ozon Банк».
     setSelected(tenant.archetype === "forma_checkout" ? OZON_METHOD_ID : null);
     setPhoneError(null);
     setCtaState("default");
-  }, [clearTimers, tenant.archetype]);
+  }, [bankSelectFirst, clearTimers, tenant.archetype]);
 
   const handleEditPhone = useCallback(() => {
     clearTimers();
@@ -392,7 +404,7 @@ export function ScreenHost({
         (tenant.archetype === "forma_checkout" && isOzonPayment)) &&
       stage === "contractor"
     ) {
-      setStage("ozon_rail");
+      setStage(bankSelectFirst && tenant.archetype === "forma_checkout" ? "bank_select" : "ozon_rail");
       return;
     }
 
@@ -462,6 +474,7 @@ export function ScreenHost({
     notClientDigits,
     phoneGate.check_ms,
     isOzonPayment,
+    bankSelectFirst,
     stage,
     timings.push_delay_ms,
     tenant.tenant_id,
@@ -759,6 +772,15 @@ export function ScreenHost({
         );
       case "contractor":
         return contractorScreen;
+      case "bank_select":
+        return (
+          <Suspense fallback={null}>
+            <FormaBanksScreen
+              onSelectOzon={() => setStage("ozon_rail")}
+              onBack={() => setStage("contractor")}
+            />
+          </Suspense>
+        );
       case "ozon_rail":
         return railScreen;
       case "app_splash":

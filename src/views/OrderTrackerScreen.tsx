@@ -468,12 +468,12 @@ export function OrderTrackerScreen({
               aria-modal="true"
               aria-labelledby={sheetTitleId}
               data-testid="payment-sheet"
-              className="absolute inset-x-0 z-40 m-auto flex flex-col"
+              className="no-scrollbar absolute inset-x-0 z-40 m-auto flex flex-col"
               style={{
-                top: 0,
-                bottom: 0,
+                top: "calc(var(--cjm-safe-top, 0px) + 56px)",
+                bottom: "calc(72px + var(--cjm-safe-bottom, 0px))",
                 height: "fit-content",
-                maxHeight: "calc(100% - 32px)",
+                maxHeight: "calc(100% - var(--cjm-safe-top, 0px) - var(--cjm-safe-bottom, 0px) - 144px)",
                 overflowY: "auto",
                 marginInline: "16px",
                 background: "var(--t-surface-card)",
@@ -485,27 +485,46 @@ export function OrderTrackerScreen({
               exit={{ opacity: 0, scale: 0.96 }}
               transition={SHEET_OVERLAY_SPEC}
             >
-              <h2
-                id={sheetTitleId}
-                style={{
-                  margin: 0,
-                  fontSize: "var(--t-font-section-title)",
-                  fontWeight: "var(--t-emphasis-weight)",
-                  lineHeight: 1.3,
-                  color: "var(--t-text-primary)",
-                }}
-              >
-                {sheet?.title ?? tenant.payment_list.section_title}
-              </h2>
+              <div className="flex items-center justify-between gap-2">
+                <h2
+                  id={sheetTitleId}
+                  style={{
+                    margin: 0,
+                    fontSize: "var(--t-font-section-title)",
+                    fontWeight: "var(--t-emphasis-weight)",
+                    lineHeight: 1.3,
+                    color: "var(--t-text-primary)",
+                  }}
+                >
+                  {sheet?.title ?? tenant.payment_list.section_title}
+                </h2>
+                <button
+                  type="button"
+                  aria-label={COPY["a11y.sheet_close"]}
+                  onClick={() => setSheetOpen(false)}
+                  className="inline-flex items-center justify-center rounded-full cursor-pointer"
+                  style={{
+                    width: 28,
+                    height: 28,
+                    background: "none",
+                    border: "none",
+                    color: "var(--t-text-primary)",
+                    fontSize: 16,
+                    lineHeight: 1,
+                  }}
+                >
+                  ✕
+                </button>
+              </div>
 
               {/* Стоимость услуги: у донора сумма появляется только здесь. */}
               {sheet?.cost_label && (
                 <div
                   className="flex items-center justify-between"
                   style={{
-                    marginTop: "16px",
-                    height: "70px",
-                    padding: "0 17px",
+                    marginTop: "12px",
+                    height: "54px",
+                    padding: "0 16px",
                     borderRadius: "var(--t-radius-control)",
                     background: "var(--t-surface-form)",
                     gap: "8px",
@@ -539,10 +558,10 @@ export function OrderTrackerScreen({
                   data-testid="sheet-promo"
                   className="flex w-full items-center"
                   style={{
-                    marginTop: "12px",
-                    height: "50px",
+                    marginTop: "10px",
+                    height: "44px",
                     minHeight: "var(--k-tap-min)",
-                    padding: "0 17px",
+                    padding: "0 16px",
                     gap: "8px",
                     borderRadius: "var(--t-radius-control)",
                     border: "1px solid var(--t-surface-border)",
@@ -588,10 +607,10 @@ export function OrderTrackerScreen({
                       }}
                       className="flex w-full items-center"
                       style={{
-                        minHeight: "var(--t-method-button-height)",
-                        marginTop: index === 0 ? "16px" : "12px",
-                        padding: showTextBesideIcon ? "8px 20px" : "0 24px",
-                        gap: "12px",
+                        minHeight: "var(--k-tap-min)",
+                        marginTop: index === 0 ? "12px" : "8px",
+                        padding: showTextBesideIcon ? "6px 16px" : "0 16px",
+                        gap: "10px",
                         borderRadius: "var(--t-radius-control)",
                         border: "none",
                         background: "var(--t-secondary-fill)",
@@ -683,8 +702,8 @@ export function OrderTrackerScreen({
               {sheet?.note && (
                 <p
                   style={{
-                    margin: "16px 0 0",
-                    fontSize: "var(--t-font-caption)",
+                    margin: "12px 0 0",
+                    fontSize: "12px",
                     lineHeight: 1.3,
                     color: "var(--t-text-secondary)",
                     textAlign: "center",

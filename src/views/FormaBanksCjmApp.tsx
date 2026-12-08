@@ -146,6 +146,7 @@ const PRELOAD_IMAGES = [
   "/cjm/card.svg",
   "/cjm/nike-air-max.png",
   "/cjm/hoodie-heavyweight.png",
+  "/cjm/sbp-qr-screen.png",
   "/cjm/banks/sber.svg",
   "/cjm/banks/vtb.svg",
   "/cjm/banks/tbank.svg",

@@ -41,6 +41,12 @@ export function FormaCheckoutScreen({
     onSelectAmount?.(payable);
   }, [onSelectAmount, payable]);
 
+  useEffect(() => {
+    if (formaStage?.openPaymentSheetSignal) {
+      setSheetOpen(true);
+    }
+  }, [formaStage?.openPaymentSheetSignal]);
+
   const activeMethod =
     tenant.payment_list.methods.find((m) => m.id === selectedMethod) ??
     tenant.payment_list.methods[0];
@@ -83,7 +89,7 @@ export function FormaCheckoutScreen({
         >
           {tenant.content.title}
         </h1>
-        {formaStage ? (
+        {formaStage && formaStage.showMobileMenu !== false ? (
           <button
             type="button"
             aria-label="Сценарии и этапы"

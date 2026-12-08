@@ -7,6 +7,8 @@ export interface FormaStageContextValue {
   onSelectStage: (id: FormaStageId) => void;
   onToggleRepeat: () => void;
   onReset: () => void;
+  openPaymentSheetSignal?: number;
+  showMobileMenu?: boolean;
 }
 
 export const FormaStageContext = createContext<FormaStageContextValue | null>(null);

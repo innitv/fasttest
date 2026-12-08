@@ -1,0 +1,15 @@
+<svg width="38" height="38" viewBox="0 0 38 38" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="38" height="38" rx="10" fill="#F3F3F3"/>
+  <!-- Top-left: Альфа (red) -->
+  <rect x="6" y="6" width="12" height="12" rx="3.5" fill="#EF3124"/>
+  <path d="M12 8.8L9.6 15H10.9L11.4 13.6H12.6L13.1 15H14.4L12 8.8ZM11.7 12.6L12 11.4L12.3 12.6H11.7Z" fill="#FFFFFF"/>
+  <!-- Top-right: Сбер (green) -->
+  <rect x="20" y="6" width="12" height="12" rx="3.5" fill="#21A038"/>
+  <path d="M23.5 12.2L25.3 14L28.8 10.3" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Bottom-left: Т-Банк (yellow) -->
+  <rect x="6" y="20" width="12" height="12" rx="3.5" fill="#FFDD2D"/>
+  <path d="M9.5 23.2H14.5M12 23.2V28.8" stroke="#121212" stroke-width="1.6" stroke-linecap="round"/>
+  <!-- Bottom-right: Ozon (blue) -->
+  <rect x="20" y="20" width="12" height="12" rx="3.5" fill="#005BFF"/>
+  <circle cx="26" cy="26" r="3" stroke="#FFFFFF" stroke-width="1.5"/>
+</svg>

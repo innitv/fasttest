@@ -5,6 +5,8 @@ import { loadTenant } from "@demo/theme/tenant-loader";
 import { OZON_METHOD_ID, type TenantConfig } from "@demo/theme/tenant.schema";
 import { useTenantFontFace } from "@demo/theme/useTenantFontFace";
 import { CjmPhoneShell } from "./CjmPhoneShell";
+import { CjmStagePresetsCard } from "./CjmStagePresetsCard";
+import { SHARED_BANK_IMAGES, warmCjmAssets } from "./cjm-preload";
 import type { DemoStage } from "./demo-flow";
 import { FormaStageContext } from "./FormaStageContext";
 import type { ForcedState } from "./screen-props";
@@ -171,49 +173,14 @@ const STAGE_PRESETS: StagePreset[] = [
   { label: "Успех в НДФЛке", stage: "paid", forced: null, sheet: false },
 ];
 
-const PRELOAD_IMAGES = [
-  "/cjm/method-phone-white.svg",
-  "/cjm/sbp.svg",
-  "/cjm/sbp-qr-screen.png",
-  "/cjm/banks/sber.svg",
-  "/cjm/banks/vtb.svg",
-  "/cjm/banks/tbank.svg",
-  "/cjm/banks/alfa.svg",
-  "/cjm/banks/ozon.svg",
-  "/cjm/banks/yandex.svg",
-  "/cjm/banks/wb.svg",
-  "/cjm/banks/raif.svg",
+const PRELOAD_IMAGES = ["/cjm/method-phone-white.svg", ...SHARED_BANK_IMAGES];
+
+const SCREEN_LOADERS = [
+  () => import("./OrderTrackerScreen"),
+  () => import("./FormaBanksScreen"),
+  () => import("./FormaPhoneScreen"),
+  () => import("./FormaPollingScreen"),
 ];
-
-const NDFLKA_FONT_URL = "/tenants/ndflka/inter-variable.woff2";
-
-let assetsWarmed = false;
-
-function warmNdflkaAssets(): void {
-  if (assetsWarmed || typeof window === "undefined") return;
-  assetsWarmed = true;
-
-  void import("./OrderTrackerScreen");
-  void import("./FormaBanksScreen");
-  void import("./FormaPhoneScreen");
-  void import("./FormaPollingScreen");
-
-  if (!document.querySelector(`link[rel="preload"][href="${NDFLKA_FONT_URL}"]`)) {
-    const link = document.createElement("link");
-    link.rel = "preload";
-    link.as = "font";
-    link.type = "font/woff2";
-    link.crossOrigin = "anonymous";
-    link.href = NDFLKA_FONT_URL;
-    document.head.appendChild(link);
-  }
-
-  for (const src of PRELOAD_IMAGES) {
-    const img = new Image();
-    img.decoding = "async";
-    img.src = src;
-  }
-}
 
 function applyVariantToNdflka(base: TenantConfig, variant: SheetVariant): TenantConfig {
   const clone: TenantConfig = structuredClone(base);
@@ -251,7 +218,7 @@ export function NdflkaBanksCjmApp() {
   const [sheetSignal, setSheetSignal] = useState(0);
 
   useEffect(() => {
-    warmNdflkaAssets();
+    warmCjmAssets("ndflka-banks", PRELOAD_IMAGES, SCREEN_LOADERS);
     let cancelled = false;
     loadTenant("?tenant=ndflka").then((loaded) => {
       if (!cancelled) setBaseTenant(loaded.theme.tenant);
@@ -480,23 +447,10 @@ export function NdflkaBanksCjmApp() {
           </div>
 
           {/* Быстрый переход по стадиям */}
-          <div className="p-6 rounded-[20px] bg-white border border-black/10 flex flex-col gap-3">
-            <h2 className="text-[16px] font-bold text-[#121212] m-0">
-              Быстрый переход по экранам сценария
-            </h2>
-            <div className="flex flex-wrap gap-2">
-              {STAGE_PRESETS.map((p) => (
-                <button
-                  key={p.label}
-                  type="button"
-                  onClick={() => applyPreset(p.stage, p.forced, p.sheet, p.mode)}
-                  className="px-3.5 py-2 rounded-[12px] bg-[#EFEFF2] hover:bg-[#E5E5EA] text-[13px] font-semibold text-[#121212] cursor-pointer"
-                >
-                  {p.label}
-                </button>
-              ))}
-            </div>
-          </div>
+          <CjmStagePresetsCard
+            presets={STAGE_PRESETS}
+            onSelect={(p) => applyPreset(p.stage, p.forced, p.sheet, p.mode)}
+          />
         </aside>
       </main>
     </div>

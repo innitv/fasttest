@@ -9,7 +9,7 @@ interface BankOption {
   active?: boolean;
 }
 
-const BANKS: BankOption[] = [
+const BANKS: readonly BankOption[] = [
   { id: "sber", name: "Сбербанк", logoSrc: "/cjm/banks/sber.svg" },
   { id: "vtb", name: "ВТБ", logoSrc: "/cjm/banks/vtb.svg" },
   { id: "tbank", name: "Т-Банк", logoSrc: "/cjm/banks/tbank.svg" },
@@ -58,147 +58,16 @@ export function FormaBanksScreen({ tenant, onSelectOzon, onBack }: Props) {
       }}
     >
       {isNdflka && !qrOpen ? (
-        <>
-          {/* Шапка НДФЛки: логотип + аватар И */}
-          <header
-            className="flex w-full shrink-0 items-center justify-between"
-            style={{
-              height: 66,
-              paddingInline: "var(--t-page-padding)",
-              background: "var(--t-surface-card)",
-            }}
-          >
-            {tenant.content.header_logo ? (
-              <img
-                src={tenant.content.header_logo}
-                alt={tenant.display_name}
-                width={146}
-                height={29}
-                style={{ width: 146, height: 29, display: "block" }}
-              />
-            ) : (
-              <span
-                style={{
-                  fontSize: "var(--t-font-h1)",
-                  fontWeight: "var(--t-title-weight)",
-                  color: "var(--t-text-primary)",
-                }}
-              >
-                {tenant.display_name}
-              </span>
-            )}
-            <span
-              aria-hidden="true"
-              className="flex shrink-0 items-center justify-center rounded-full"
-              style={{
-                width: 48,
-                height: 48,
-                background: "var(--t-surface-form)",
-                fontSize: 14,
-                fontWeight: "var(--t-emphasis-weight)",
-                color: "var(--t-text-secondary)",
-              }}
-            >
-              И
-            </span>
-          </header>
-
-          {/* Подшапка: ‹ Выберите банк */}
-          <div
-            className="flex items-center shrink-0"
-            style={{
-              height: 44,
-              paddingInline: "var(--t-page-padding)",
-              gap: 12,
-            }}
-          >
-            <button
-              type="button"
-              data-testid="banks-back"
-              aria-label="Назад к заказу"
-              onClick={handleBack}
-              className="inline-flex items-center justify-center rounded-full cursor-pointer"
-              style={{
-                width: 36,
-                height: 36,
-                backgroundColor: "var(--t-surface-form)",
-                border: "none",
-                color: "var(--t-text-primary)",
-                fontSize: 18,
-              }}
-            >
-              ‹
-            </button>
-            <h1
-              data-testid="page-title"
-              style={{
-                fontSize: 20,
-                fontWeight: "var(--t-title-weight)",
-                margin: 0,
-                color: "var(--t-text-primary)",
-              }}
-            >
-              Выберите банк
-            </h1>
-          </div>
-        </>
+        <NdflkaBanksHeader tenant={tenant} onBack={handleBack} />
       ) : (
-        /* Шапка FORMA / QR-экрана */
-        <header
-          className="flex items-center justify-between shrink-0"
-          style={{ height: 48, padding: "0 var(--t-page-padding)" }}
-        >
-          <button
-            type="button"
-            data-testid="banks-back"
-            aria-label={qrOpen ? "Назад к выбору банка" : "Назад к оформлению заказа"}
-            onClick={handleBack}
-            className="inline-flex items-center justify-center rounded-full cursor-pointer"
-            style={{
-              width: 36,
-              height: 36,
-              backgroundColor: "var(--t-surface-card)",
-              border: "1px solid var(--t-surface-divider)",
-              color: "var(--t-text-primary)",
-              fontSize: 18,
-            }}
-          >
-            ‹
-          </button>
-          <h1
-            data-testid="page-title"
-            style={{
-              fontSize: 16,
-              fontWeight: "var(--t-emphasis-weight)",
-              margin: 0,
-            }}
-          >
-            Выберите банк
-          </h1>
-          <span style={{ width: 36 }} />
-        </header>
+        <FormaBanksHeader
+          ariaLabel={qrOpen ? "Назад к выбору банка" : "Назад к оформлению заказа"}
+          onBack={handleBack}
+        />
       )}
 
       {qrOpen ? (
-        <div
-          data-testid="sbp-qr-screen"
-          className="flex-1 min-h-0 w-full overflow-hidden"
-          style={{ backgroundColor: "rgb(28, 38, 63)" }}
-        >
-          <div className="relative w-full overflow-hidden" style={{ height: 579 }}>
-            <img
-              src="/cjm/sbp-qr-screen.png"
-              alt="Система быстрых платежей"
-              className="absolute max-w-none pointer-events-none"
-              style={{
-                height: "146.11%",
-                left: "-0.04%",
-                top: "-24.87%",
-                width: "100.07%",
-              }}
-            />
-          </div>
-        </div>
+        <SbpQrView />
       ) : (
         <div
           data-testid="scroll-container"
@@ -223,57 +92,218 @@ export function FormaBanksScreen({ tenant, onSelectOzon, onBack }: Props) {
             }
           >
             {BANKS.map((bank) => (
-              <button
+              <BankRowButton
                 key={bank.id}
-                type="button"
-                data-testid={`bank-row-${bank.id}`}
-                onClick={() => {
-                  if (bank.active) {
-                    onSelectOzon();
-                  } else {
-                    setQrOpen(true);
-                  }
-                }}
-                className="flex w-full shrink-0 items-center justify-between text-left cursor-pointer"
-                style={{
-                  height: 58,
-                  paddingInline: 14,
-                  borderRadius: 14,
-                  backgroundColor: "var(--t-surface-card)",
-                  border: "none",
-                }}
-              >
-                <span className="flex items-center gap-3 min-w-0">
-                  <img
-                    src={bank.logoSrc}
-                    alt=""
-                    aria-hidden="true"
-                    width={38}
-                    height={38}
-                    style={{ width: 38, height: 38, flexShrink: 0, display: "block" }}
-                  />
-                  <span
-                    className="truncate"
-                    style={{
-                      fontSize: 16,
-                      fontWeight: "var(--t-emphasis-weight)",
-                      color: "var(--t-text-primary)",
-                    }}
-                  >
-                    {bank.name}
-                  </span>
-                </span>
-                <span
-                  aria-hidden="true"
-                  style={{ fontSize: 18, color: "var(--t-text-muted)", flexShrink: 0 }}
-                >
-                  ›
-                </span>
-              </button>
+                bank={bank}
+                onClick={() => (bank.active ? onSelectOzon() : setQrOpen(true))}
+              />
             ))}
           </div>
         </div>
       )}
     </div>
+  );
+}
+
+function BanksBackButton({
+  ariaLabel,
+  onClick,
+  surface,
+}: {
+  ariaLabel: string;
+  onClick: () => void;
+  surface: "card" | "form";
+}) {
+  return (
+    <button
+      type="button"
+      data-testid="banks-back"
+      aria-label={ariaLabel}
+      onClick={onClick}
+      className="inline-flex items-center justify-center rounded-full cursor-pointer"
+      style={{
+        width: 36,
+        height: 36,
+        backgroundColor:
+          surface === "form" ? "var(--t-surface-form)" : "var(--t-surface-card)",
+        border: surface === "card" ? "1px solid var(--t-surface-divider)" : "none",
+        color: "var(--t-text-primary)",
+        fontSize: 18,
+      }}
+    >
+      ‹
+    </button>
+  );
+}
+
+function NdflkaBanksHeader({
+  tenant,
+  onBack,
+}: {
+  tenant: TenantConfig;
+  onBack: () => void;
+}) {
+  return (
+    <>
+      <header
+        className="flex w-full shrink-0 items-center justify-between"
+        style={{
+          height: 66,
+          paddingInline: "var(--t-page-padding)",
+          background: "var(--t-surface-card)",
+        }}
+      >
+        {tenant.content.header_logo ? (
+          <img
+            src={tenant.content.header_logo}
+            alt={tenant.display_name}
+            width={146}
+            height={29}
+            style={{ width: 146, height: 29, display: "block" }}
+          />
+        ) : (
+          <span
+            style={{
+              fontSize: "var(--t-font-h1)",
+              fontWeight: "var(--t-title-weight)",
+              color: "var(--t-text-primary)",
+            }}
+          >
+            {tenant.display_name}
+          </span>
+        )}
+        <span
+          aria-hidden="true"
+          className="flex shrink-0 items-center justify-center rounded-full"
+          style={{
+            width: 48,
+            height: 48,
+            background: "var(--t-surface-form)",
+            fontSize: 14,
+            fontWeight: "var(--t-emphasis-weight)",
+            color: "var(--t-text-secondary)",
+          }}
+        >
+          И
+        </span>
+      </header>
+
+      <div
+        className="flex items-center shrink-0"
+        style={{ height: 44, paddingInline: "var(--t-page-padding)", gap: 12 }}
+      >
+        <BanksBackButton ariaLabel="Назад к заказу" onClick={onBack} surface="form" />
+        <h1
+          data-testid="page-title"
+          style={{
+            fontSize: 20,
+            fontWeight: "var(--t-title-weight)",
+            margin: 0,
+            color: "var(--t-text-primary)",
+          }}
+        >
+          Выберите банк
+        </h1>
+      </div>
+    </>
+  );
+}
+
+function FormaBanksHeader({
+  ariaLabel,
+  onBack,
+}: {
+  ariaLabel: string;
+  onBack: () => void;
+}) {
+  return (
+    <header
+      className="flex items-center justify-between shrink-0"
+      style={{ height: 48, padding: "0 var(--t-page-padding)" }}
+    >
+      <BanksBackButton ariaLabel={ariaLabel} onClick={onBack} surface="card" />
+      <h1
+        data-testid="page-title"
+        style={{ fontSize: 16, fontWeight: "var(--t-emphasis-weight)", margin: 0 }}
+      >
+        Выберите банк
+      </h1>
+      <span style={{ width: 36 }} />
+    </header>
+  );
+}
+
+function SbpQrView() {
+  return (
+    <div
+      data-testid="sbp-qr-screen"
+      className="flex-1 min-h-0 w-full overflow-hidden"
+      style={{ backgroundColor: "rgb(28, 38, 63)" }}
+    >
+      <div className="relative w-full overflow-hidden" style={{ height: 579 }}>
+        <img
+          src="/cjm/sbp-qr-screen.png"
+          alt="Система быстрых платежей"
+          className="absolute max-w-none pointer-events-none"
+          style={{
+            height: "146.11%",
+            left: "-0.04%",
+            top: "-24.87%",
+            width: "100.07%",
+          }}
+        />
+      </div>
+    </div>
+  );
+}
+
+function BankRowButton({
+  bank,
+  onClick,
+}: {
+  bank: BankOption;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      data-testid={`bank-row-${bank.id}`}
+      onClick={onClick}
+      className="flex w-full shrink-0 items-center justify-between text-left cursor-pointer"
+      style={{
+        height: 58,
+        paddingInline: 14,
+        borderRadius: 14,
+        backgroundColor: "var(--t-surface-card)",
+        border: "none",
+      }}
+    >
+      <span className="flex items-center gap-3 min-w-0">
+        <img
+          src={bank.logoSrc}
+          alt=""
+          aria-hidden="true"
+          width={38}
+          height={38}
+          style={{ width: 38, height: 38, flexShrink: 0, display: "block" }}
+        />
+        <span
+          className="truncate"
+          style={{
+            fontSize: 16,
+            fontWeight: "var(--t-emphasis-weight)",
+            color: "var(--t-text-primary)",
+          }}
+        >
+          {bank.name}
+        </span>
+      </span>
+      <span
+        aria-hidden="true"
+        style={{ fontSize: 18, color: "var(--t-text-muted)", flexShrink: 0 }}
+      >
+        ›
+      </span>
+    </button>
   );
 }

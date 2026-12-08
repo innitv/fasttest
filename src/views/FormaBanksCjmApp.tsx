@@ -6,6 +6,8 @@ import { OZON_METHOD_ID, type TenantConfig } from "@demo/theme/tenant.schema";
 import { useTenantFontFace } from "@demo/theme/useTenantFontFace";
 import type { DemoStage } from "./demo-flow";
 import { CjmPhoneShell } from "./CjmPhoneShell";
+import { CjmStagePresetsCard } from "./CjmStagePresetsCard";
+import { SHARED_BANK_IMAGES, warmCjmAssets } from "./cjm-preload";
 import { FormaStageContext } from "./FormaStageContext";
 import type { ForcedState } from "./screen-props";
 import { ScreenHost } from "./ScreenHost";
@@ -143,54 +145,18 @@ const PRELOAD_IMAGES = [
   "/cjm/method-phone.svg",
   "/cjm/method-multibank.svg",
   "/cjm/method-a3pay.svg",
-  "/cjm/sbp.svg",
   "/cjm/card.svg",
   "/cjm/nike-air-max.png",
   "/cjm/hoodie-heavyweight.png",
-  "/cjm/sbp-qr-screen.png",
-  "/cjm/banks/sber.svg",
-  "/cjm/banks/vtb.svg",
-  "/cjm/banks/tbank.svg",
-  "/cjm/banks/alfa.svg",
-  "/cjm/banks/ozon.svg",
-  "/cjm/banks/yandex.svg",
-  "/cjm/banks/wb.svg",
-  "/cjm/banks/raif.svg",
+  ...SHARED_BANK_IMAGES,
 ];
 
-const FORMA_FONT_URL = "/tenants/ndflka/inter-variable.woff2";
-
-let assetsWarmed = false;
-
-/**
- * Прогревает чанки экранов, шрифт Inter и все SVG/PNG-иконки параллельно,
- * чтобы переключение кейсов и переходы по экранам происходили без задержек.
- */
-function warmFormaBanksAssets(): void {
-  if (assetsWarmed || typeof window === "undefined") return;
-  assetsWarmed = true;
-
-  void import("./FormaCheckoutScreen");
-  void import("./FormaBanksScreen");
-  void import("./FormaPhoneScreen");
-  void import("./FormaPollingScreen");
-
-  if (!document.querySelector(`link[rel="preload"][href="${FORMA_FONT_URL}"]`)) {
-    const link = document.createElement("link");
-    link.rel = "preload";
-    link.as = "font";
-    link.type = "font/woff2";
-    link.crossOrigin = "anonymous";
-    link.href = FORMA_FONT_URL;
-    document.head.appendChild(link);
-  }
-
-  for (const src of PRELOAD_IMAGES) {
-    const img = new Image();
-    img.decoding = "async";
-    img.src = src;
-  }
-}
+const SCREEN_LOADERS = [
+  () => import("./FormaCheckoutScreen"),
+  () => import("./FormaBanksScreen"),
+  () => import("./FormaPhoneScreen"),
+  () => import("./FormaPollingScreen"),
+];
 
 function applyVariantToTenant(base: TenantConfig, variant: SheetVariant): TenantConfig {
   const clone: TenantConfig = structuredClone(base);
@@ -239,7 +205,7 @@ export function FormaBanksCjmApp() {
   const [sheetSignal, setSheetSignal] = useState(0);
 
   useEffect(() => {
-    warmFormaBanksAssets();
+    warmCjmAssets("forma-banks", PRELOAD_IMAGES, SCREEN_LOADERS);
     let cancelled = false;
     loadTenant("?tenant=forma").then((loaded) => {
       if (!cancelled) setBaseTenant(loaded.theme.tenant);
@@ -454,23 +420,10 @@ export function FormaBanksCjmApp() {
           </div>
 
           {/* Быстрый переход по стадиям */}
-          <div className="p-6 rounded-[20px] bg-white border border-black/10 flex flex-col gap-3">
-            <h2 className="text-[16px] font-bold text-[#121212] m-0">
-              Быстрый переход по экранам сценария
-            </h2>
-            <div className="flex flex-wrap gap-2">
-              {STAGE_PRESETS.map((p) => (
-                <button
-                  key={p.label}
-                  type="button"
-                  onClick={() => applyPreset(p.stage, p.forced, p.sheet)}
-                  className="px-3.5 py-2 rounded-[12px] bg-[#EFEFF2] hover:bg-[#E5E5EA] text-[13px] font-semibold text-[#121212] cursor-pointer"
-                >
-                  {p.label}
-                </button>
-              ))}
-            </div>
-          </div>
+          <CjmStagePresetsCard
+            presets={STAGE_PRESETS}
+            onSelect={(p) => applyPreset(p.stage, p.forced, p.sheet)}
+          />
         </aside>
       </main>
     </div>

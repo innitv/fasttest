@@ -359,7 +359,7 @@ export function FormaBanksCjmApp() {
                   key={cat.id}
                   type="button"
                   onClick={() => selectCategory(cat.id)}
-                  className={`px-3.5 py-1.5 rounded-[10px] text-[12px] font-semibold cursor-pointer ${
+                  className={`px-4 py-2 rounded-[10px] text-[13px] font-semibold cursor-pointer ${
                     active
                       ? "bg-[#005BFF] text-white"
                       : "bg-white/10 text-white/85 hover:bg-white/15"
@@ -404,11 +404,16 @@ export function FormaBanksCjmApp() {
               <span className="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#EFEFF2] text-[#6E6E73]">
                 {category.label}
               </span>
-              <span className="text-[12px] font-medium text-[#6E6E73]">
+              <span className="text-[13px] font-medium text-[#6E6E73]">
                 Стадия: <strong className="text-[#121212]">{liveStage}</strong>
               </span>
             </div>
-            <p className="text-[13px] text-[#6E6E73] m-0">{category.description}</p>
+            <div>
+              <h1 className="text-[20px] font-bold tracking-tight text-[#121212] m-0">
+                {category.label}
+              </h1>
+              <p className="text-[14px] text-[#6E6E73] mt-1 mb-0">{category.description}</p>
+            </div>
 
             <div className="flex flex-col gap-2.5">
               {category.variants.map((v) => {
@@ -434,8 +439,8 @@ export function FormaBanksCjmApp() {
                       style={{ width: 38, height: 38, flexShrink: 0 }}
                     />
                     <div className="flex-1 min-w-0">
-                      <div className="text-[13px] font-bold text-[#121212]">{v.name}</div>
-                      <div className="text-[12px] text-[#121212] mt-0.5 truncate">
+                      <div className="text-[14px] font-bold text-[#121212]">{v.name}</div>
+                      <div className="text-[13px] text-[#121212] mt-0.5 truncate">
                         {v.label} · <span className="text-[#6E6E73]">{v.caption}</span>
                       </div>
                     </div>
@@ -461,7 +466,7 @@ export function FormaBanksCjmApp() {
                   key={p.label}
                   type="button"
                   onClick={() => applyPreset(p.stage, p.forced, p.sheet)}
-                  className="px-3 py-2 rounded-[12px] bg-[#EFEFF2] hover:bg-[#E5E5EA] text-[12px] font-semibold text-[#121212] cursor-pointer"
+                  className="px-3.5 py-2 rounded-[12px] bg-[#EFEFF2] hover:bg-[#E5E5EA] text-[13px] font-semibold text-[#121212] cursor-pointer"
                 >
                   {p.label}
                 </button>

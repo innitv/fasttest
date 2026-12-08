@@ -10,14 +10,14 @@ interface BankOption {
 }
 
 const BANKS: readonly BankOption[] = [
-  { id: "sber", name: "Сбербанк", logoSrc: "/cjm/banks/sber.svg" },
-  { id: "vtb", name: "ВТБ", logoSrc: "/cjm/banks/vtb.svg" },
-  { id: "tbank", name: "Т-Банк", logoSrc: "/cjm/banks/tbank.svg" },
   { id: "alfa", name: "Альфа-Банк", logoSrc: "/cjm/banks/alfa.svg" },
-  { id: "ozon", name: OZON_LABEL, logoSrc: "/cjm/banks/ozon.svg", active: true },
-  { id: "yandex", name: "Яндекс Банк", logoSrc: "/cjm/banks/yandex.svg" },
-  { id: "wb", name: "Wildberries банк", logoSrc: "/cjm/banks/wb.svg" },
+  { id: "vtb", name: "ВТБ", logoSrc: "/cjm/banks/vtb.svg" },
   { id: "raif", name: "Райффайзен банк", logoSrc: "/cjm/banks/raif.svg" },
+  { id: "sber", name: "Сбербанк", logoSrc: "/cjm/banks/sber.svg" },
+  { id: "tbank", name: "Т-Банк", logoSrc: "/cjm/banks/tbank.svg" },
+  { id: "yandex", name: "Яндекс Банк", logoSrc: "/cjm/banks/yandex.svg" },
+  { id: "ozon", name: OZON_LABEL, logoSrc: "/cjm/banks/ozon.svg", active: true },
+  { id: "wb", name: "Wildberries банк", logoSrc: "/cjm/banks/wb.svg" },
 ];
 
 interface Props {

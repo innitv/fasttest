@@ -10,13 +10,23 @@ import { FormaStageContext } from "./FormaStageContext";
 import type { ForcedState } from "./screen-props";
 import { ScreenHost } from "./ScreenHost";
 
+type CategoryId = "app" | "phone" | "other";
 type SheetMode = 1 | 2;
 
-interface ModeMeta {
-  id: SheetMode;
+interface SheetVariant {
+  id: string;
   name: string;
   label: string;
+  caption: string | null;
+  logoSrc: string;
+  logoExtra: string[];
+}
+
+interface CategoryMeta {
+  id: CategoryId;
+  label: string;
   description: string;
+  variants: SheetVariant[];
 }
 
 interface StagePreset {
@@ -27,18 +37,125 @@ interface StagePreset {
   mode?: SheetMode;
 }
 
-const SHEET_MODES: ModeMeta[] = [
+const THREE_BANKS_EXTRA = ["/cjm/banks/vtb.svg", "/cjm/banks/tbank.svg"];
+
+const CATEGORIES: CategoryMeta[] = [
   {
-    id: 1,
-    name: "1. Компактная шторка (экран 02)",
-    label: "СБП + Оплата в приложении банка + Другие способы оплаты",
-    description: "Компактный выбор с кнопкой «Другие способы оплаты» (Figma 192:12528)",
+    id: "app",
+    label: "Оплата в приложении банка",
+    description: "Варианты кнопки оплаты через приложение банка (Figma 191:143)",
+    variants: [
+      {
+        id: "app-phone-plain",
+        name: "1. Иконка телефона · Без А3 пей",
+        label: "Оплата\nв приложении банка",
+        caption: null,
+        logoSrc: "/cjm/method-phone-white.svg",
+        logoExtra: [],
+      },
+      {
+        id: "app-phone-a3",
+        name: "2. Иконка телефона · с А3 пей",
+        label: "Оплата в приложении\nбанка с А3 пей",
+        caption: null,
+        logoSrc: "/cjm/method-phone-white.svg",
+        logoExtra: [],
+      },
+      {
+        id: "app-banks-plain",
+        name: "3. Иконки банков · Без А3 пей",
+        label: "Оплата\nв приложении банка",
+        caption: "",
+        logoSrc: "/cjm/banks/sber.svg",
+        logoExtra: THREE_BANKS_EXTRA,
+      },
+      {
+        id: "app-banks-a3",
+        name: "4. Иконки банков · с А3 пей",
+        label: "Оплата в приложении\nбанка с А3 пей",
+        caption: "",
+        logoSrc: "/cjm/banks/sber.svg",
+        logoExtra: THREE_BANKS_EXTRA,
+      },
+    ],
   },
   {
-    id: 2,
-    name: "2. Расширенная шторка (экран 03)",
-    label: "СБП, Оплата в приложении банка, карты, Я.Пэй, Сплит, Долями",
-    description: "Полный список способов оплаты после раскрытия (Figma 192:12688)",
+    id: "phone",
+    label: "Оплата по номеру",
+    description: "Варианты кнопки оплаты по номеру телефона (Figma 191:144)",
+    variants: [
+      {
+        id: "phone-icon-plain",
+        name: "1. Иконка телефона · Без А3 пей",
+        label: "Оплата по номеру\nтелефона",
+        caption: null,
+        logoSrc: "/cjm/method-phone-white.svg",
+        logoExtra: [],
+      },
+      {
+        id: "phone-icon-a3",
+        name: "2. Иконка телефона · с А3 пей",
+        label: "Оплата по номеру\nтелефона с А3 пей",
+        caption: null,
+        logoSrc: "/cjm/method-phone-white.svg",
+        logoExtra: [],
+      },
+      {
+        id: "phone-banks-plain",
+        name: "3. Иконки банков · Без А3 пей",
+        label: "Оплата по номеру\nтелефона",
+        caption: null,
+        logoSrc: "/cjm/banks/sber.svg",
+        logoExtra: THREE_BANKS_EXTRA,
+      },
+      {
+        id: "phone-banks-a3",
+        name: "4. Иконки банков · с А3 пей",
+        label: "Оплата по номеру\nтелефона с А3 пей",
+        caption: null,
+        logoSrc: "/cjm/banks/sber.svg",
+        logoExtra: THREE_BANKS_EXTRA,
+      },
+    ],
+  },
+  {
+    id: "other",
+    label: "Другое",
+    description: "Текст слева, иконки банков справа перед стрелкой (Figma 191:1453)",
+    variants: [
+      {
+        id: "other-through",
+        name: "1. Оплатить через",
+        label: "Оплатить через",
+        caption: "__icons_right__",
+        logoSrc: "/cjm/banks/sber.svg",
+        logoExtra: THREE_BANKS_EXTRA,
+      },
+      {
+        id: "other-a3",
+        name: "2. Оплатить через А3 пей",
+        label: "Оплатить через А3 пей",
+        caption: "__icons_right__",
+        logoSrc: "/cjm/banks/sber.svg",
+        logoExtra: THREE_BANKS_EXTRA,
+      },
+      {
+        id: "other-app",
+        name: "3. Оплатить в приложении банка",
+        label: "Оплатить\nв приложении банка",
+        caption: "__icons_right__",
+        logoSrc: "/cjm/banks/sber.svg",
+        logoExtra: THREE_BANKS_EXTRA,
+      },
+      {
+        id: "other-app-a3",
+        name: "4. Оплатить в приложении банка с А3 пей",
+        label: "Оплатить в приложении\nбанка с А3 пей",
+        caption: "__icons_right__",
+        logoSrc: "/cjm/banks/sber.svg",
+        logoExtra: THREE_BANKS_EXTRA,
+      },
+    ],
   },
 ];
 
@@ -72,9 +189,6 @@ const NDFLKA_FONT_URL = "/tenants/ndflka/inter-variable.woff2";
 
 let assetsWarmed = false;
 
-/**
- * Прогревает чанки экранов НДФЛки, шрифт Inter и иконки банков параллельно.
- */
 function warmNdflkaAssets(): void {
   if (assetsWarmed || typeof window === "undefined") return;
   assetsWarmed = true;
@@ -101,25 +215,27 @@ function warmNdflkaAssets(): void {
   }
 }
 
-function buildNdflkaBanksTheme(base: TenantConfig): BuiltTheme {
+function applyVariantToNdflka(base: TenantConfig, variant: SheetVariant): TenantConfig {
   const clone: TenantConfig = structuredClone(base);
   clone.payment_list.methods = clone.payment_list.methods.map((m) =>
     m.id === OZON_METHOD_ID
       ? {
           ...m,
-          label: "Оплата\nв приложении банка",
-          caption: null,
-          logo_src: "/cjm/method-phone-white.svg",
-          logo_src_extra: [],
+          label: variant.label,
+          caption: variant.caption,
+          logo_src: variant.logoSrc,
+          logo_src_extra: variant.logoExtra,
         }
       : m,
   );
-  return buildTheme(clone);
+  return clone;
 }
 
 export function NdflkaBanksCjmApp() {
   const [baseTenant, setBaseTenant] = useState<TenantConfig | null>(null);
-  const [sheetMode, setSheetMode] = useState<SheetMode>(1);
+  const [categoryId, setCategoryId] = useState<CategoryId>("app");
+  const [variantId, setVariantId] = useState<string>(CATEGORIES[0].variants[0].id);
+  const [sheetMode, setSheetMode] = useState<SheetMode>(2);
   const [initialStage, setInitialStage] = useState<DemoStage | null>(null);
   const [forcedState, setForcedState] = useState<ForcedState>(null);
   const [liveStage, setLiveStage] = useState<DemoStage>("contractor");
@@ -137,12 +253,23 @@ export function NdflkaBanksCjmApp() {
     };
   }, []);
 
-  const builtTheme = useMemo<BuiltTheme | null>(() => {
-    if (!baseTenant) return null;
-    return buildNdflkaBanksTheme(baseTenant);
+  const themesByVariantId = useMemo<Record<string, BuiltTheme>>(() => {
+    if (!baseTenant) return {};
+    const map: Record<string, BuiltTheme> = {};
+    for (const cat of CATEGORIES) {
+      for (const variant of cat.variants) {
+        map[variant.id] = buildTheme(applyVariantToNdflka(baseTenant, variant));
+      }
+    }
+    return map;
   }, [baseTenant]);
 
-  useTenantFontFace(builtTheme?.fontFaceCss ?? null);
+  const category = CATEGORIES.find((c) => c.id === categoryId) ?? CATEGORIES[0];
+  const activeVariant =
+    category.variants.find((v) => v.id === variantId) ?? category.variants[0];
+  const activeTheme = themesByVariantId[activeVariant.id] ?? null;
+
+  useTenantFontFace(activeTheme?.fontFaceCss ?? null);
 
   const applyPreset = useCallback(
     (
@@ -162,15 +289,28 @@ export function NdflkaBanksCjmApp() {
     [],
   );
 
-  const selectMode = useCallback(
-    (nextMode: SheetMode) => {
-      setSheetMode(nextMode);
+  const selectCategory = useCallback(
+    (nextId: CategoryId) => {
+      const nextCat = CATEGORIES.find((c) => c.id === nextId) ?? CATEGORIES[0];
+      setCategoryId(nextId);
+      setVariantId(nextCat.variants[0].id);
       if (liveStage !== "contractor") {
         setInitialStage(null);
         setForcedState(null);
         setInstanceKey((k) => k + 1);
       }
-      setSheetSignal((s) => s + 1);
+    },
+    [liveStage],
+  );
+
+  const selectVariant = useCallback(
+    (nextVariantId: string) => {
+      setVariantId(nextVariantId);
+      if (liveStage !== "contractor") {
+        setInitialStage(null);
+        setForcedState(null);
+        setInstanceKey((k) => k + 1);
+      }
     },
     [liveStage],
   );
@@ -181,7 +321,7 @@ export function NdflkaBanksCjmApp() {
       isRepeatVisit: false,
       onSelectStage: () => {},
       onToggleRepeat: () => {},
-      onReset: () => applyPreset(null, null, false),
+      onReset: () => applyPreset(null, null, false, 2),
       openPaymentSheetSignal: sheetSignal,
       showMobileMenu: false,
     }),
@@ -198,7 +338,7 @@ export function NdflkaBanksCjmApp() {
       }}
       className="flex flex-col"
     >
-      {/* Верхняя панель */}
+      {/* Верхняя панель с 3 категориями */}
       <header className="w-full px-4 py-3 bg-[#15191E] text-white border-b border-white/10">
         <div className="max-w-[1160px] mx-auto flex flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -207,12 +347,12 @@ export function NdflkaBanksCjmApp() {
                 НДФЛка · ОПЛАТА И БАНКИ
               </span>
               <span className="text-[13px] text-white/75">
-                Кликабельный CJM заказа №3104417 с выбором банка и оплатой по СБП / Ozon Банк
+                Кликабельный CJM заказа №3104417 с выбором банка и вариантами кнопки оплаты
               </span>
             </div>
             <button
               type="button"
-              onClick={() => applyPreset(null, null, false, 1)}
+              onClick={() => applyPreset(null, null, false, 2)}
               className="px-3 py-1.5 rounded-[10px] bg-white/10 hover:bg-white/20 text-[12px] font-medium text-white cursor-pointer"
             >
               Сбросить сценарий
@@ -220,20 +360,20 @@ export function NdflkaBanksCjmApp() {
           </div>
 
           <div className="flex flex-wrap gap-2">
-            {SHEET_MODES.map((m) => {
-              const active = m.id === sheetMode;
+            {CATEGORIES.map((cat) => {
+              const active = cat.id === categoryId;
               return (
                 <button
-                  key={m.id}
+                  key={cat.id}
                   type="button"
-                  onClick={() => selectMode(m.id)}
+                  onClick={() => selectCategory(cat.id)}
                   className={`px-4 py-2 rounded-[10px] text-[13px] font-semibold cursor-pointer ${
                     active
                       ? "bg-[#7248DA] text-white"
                       : "bg-white/10 text-white/85 hover:bg-white/15"
                   }`}
                 >
-                  {m.name}
+                  {cat.label} ({cat.variants.length})
                 </button>
               );
             })}
@@ -245,11 +385,11 @@ export function NdflkaBanksCjmApp() {
       <main className="flex-1 max-w-[1160px] w-full mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-[410px_1fr] gap-8 items-start">
         <div className="flex justify-center">
           <CjmPhoneShell stage={liveStage}>
-            {builtTheme ? (
+            {activeTheme ? (
               <FormaStageContext.Provider value={formaStageValue}>
                 <ScreenHost
                   key={instanceKey}
-                  theme={builtTheme}
+                  theme={activeTheme}
                   forcedState={forcedState}
                   showHandoff={false}
                   initialStage={initialStage}
@@ -266,11 +406,11 @@ export function NdflkaBanksCjmApp() {
         </div>
 
         <aside className="flex flex-col gap-5">
-          {/* Переключатель видов шторки оплаты */}
+          {/* Карточка вариантов для выбранной категории */}
           <div className="p-6 rounded-[20px] bg-white border border-black/10 flex flex-col gap-4">
             <div className="flex items-center justify-between gap-2">
               <span className="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#EFEFF2] text-[#6E6E73]">
-                НДФЛка · Заказ №3104417
+                {category.label}
               </span>
               <span className="text-[13px] font-medium text-[#6E6E73]">
                 Стадия: <strong className="text-[#121212]">{liveStage}</strong>
@@ -278,23 +418,21 @@ export function NdflkaBanksCjmApp() {
             </div>
             <div>
               <h1 className="text-[20px] font-bold tracking-tight text-[#121212] m-0">
-                Способы оплаты в шторке (Figma 199:14180)
+                {category.label}
               </h1>
-              <p className="text-[14px] text-[#6E6E73] mt-1 mb-0">
-                Нажмите «Оплата в приложении банка» для выбора банка: Ozon Банк ведёт в
-                подтверждение по номеру, остальные банки — на экран СБП по QR.
-              </p>
+              <p className="text-[14px] text-[#6E6E73] mt-1 mb-0">{category.description}</p>
             </div>
 
             <div className="flex flex-col gap-2.5">
-              {SHEET_MODES.map((m) => {
-                const active = m.id === sheetMode;
+              {category.variants.map((v) => {
+                const active = v.id === activeVariant.id;
+                const icons = [v.logoSrc, ...v.logoExtra];
                 return (
                   <button
-                    key={m.id}
+                    key={v.id}
                     type="button"
-                    data-testid={`ndflka-mode-${m.id}`}
-                    onClick={() => selectMode(m.id)}
+                    data-testid={`variant-${v.id}`}
+                    onClick={() => selectVariant(v.id)}
                     className={`w-full flex items-center gap-3 p-3.5 rounded-[14px] text-left cursor-pointer border ${
                       active
                         ? "border-[#7248DA] bg-[#7248DA]/5"
@@ -302,20 +440,25 @@ export function NdflkaBanksCjmApp() {
                     }`}
                   >
                     <div
-                      className="shrink-0 flex items-center justify-center rounded-[10px]"
-                      style={{ width: 38, height: 38, backgroundColor: "#4E28AE" }}
+                      className="shrink-0 flex items-center justify-center gap-1 rounded-[10px] px-2"
+                      style={{ minWidth: 38, height: 38, backgroundColor: "#4E28AE" }}
                     >
-                      <img
-                        src="/cjm/method-phone-white.svg"
-                        alt=""
-                        width={22}
-                        height={22}
-                        style={{ width: 22, height: 22 }}
-                      />
+                      {icons.map((src) => (
+                        <img
+                          key={src}
+                          src={src}
+                          alt=""
+                          width={18}
+                          height={18}
+                          style={{ width: 18, height: 18 }}
+                        />
+                      ))}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <div className="text-[14px] font-bold text-[#121212]">{m.name}</div>
-                      <div className="text-[13px] text-[#6E6E73] mt-0.5 truncate">{m.label}</div>
+                      <div className="text-[14px] font-bold text-[#121212]">{v.name}</div>
+                      <div className="text-[13px] text-[#6E6E73] mt-0.5 truncate">
+                        {v.label.replace(/\n/g, " ")}
+                      </div>
                     </div>
                     {active && (
                       <span className="text-[12px] font-bold text-[#7248DA] shrink-0">

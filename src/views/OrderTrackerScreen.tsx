@@ -573,6 +573,7 @@ export function OrderTrackerScreen({
                 ).map((item, index) => {
                   const active = item.id === selectedMethod;
                   const showTextBesideIcon = item.id === OZON_METHOD_ID && Boolean(item.logo_src);
+                  const iconsOnRight = item.id === OZON_METHOD_ID && item.caption === "__icons_right__";
                   return (
                     <button
                       key={item.id}
@@ -602,7 +603,14 @@ export function OrderTrackerScreen({
                       }}
                     >
                       <span className="flex shrink-0 items-center" style={{ gap: "10px" }}>
-                        <MethodMark label={item.label} src={item.logo_src} />
+                        {!iconsOnRight && (
+                          <span className="flex shrink-0 items-center" style={{ gap: "4px" }}>
+                            <MethodMark label={item.label} src={item.logo_src} />
+                            {item.logo_src_extra.map((src) => (
+                              <MethodMark key={src} label={item.label} src={src} />
+                            ))}
+                          </span>
+                        )}
                         {showTextBesideIcon && (
                           <span
                             style={{
@@ -615,21 +623,27 @@ export function OrderTrackerScreen({
                             {item.label}
                           </span>
                         )}
-                        {item.logo_src_extra.map((src) => (
-                          <MethodMark key={src} label={item.label} src={src} />
-                        ))}
                       </span>
                       <span className="min-w-0 flex-1" />
-                      <span
-                        style={{
-                          fontSize: "18px",
-                          fontWeight: "var(--t-emphasis-weight)",
-                          lineHeight: 1.2,
-                          whiteSpace: "nowrap",
-                        }}
-                      >
-                        {item.caption ?? amount}
-                      </span>
+                      {iconsOnRight ? (
+                        <span className="flex shrink-0 items-center" style={{ gap: "4px" }}>
+                          <MethodMark label={item.label} src={item.logo_src} />
+                          {item.logo_src_extra.map((src) => (
+                            <MethodMark key={src} label={item.label} src={src} />
+                          ))}
+                        </span>
+                      ) : (
+                        <span
+                          style={{
+                            fontSize: "18px",
+                            fontWeight: "var(--t-emphasis-weight)",
+                            lineHeight: 1.2,
+                            whiteSpace: "nowrap",
+                          }}
+                        >
+                          {item.caption ?? amount}
+                        </span>
+                      )}
                       <span
                         aria-hidden
                         className="flex shrink-0 items-center justify-center"

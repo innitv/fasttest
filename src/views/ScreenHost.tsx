@@ -726,7 +726,7 @@ export function ScreenHost({
           // приходит НА НЕЁ. Без этой ветки подложкой вставала страница
           // заказа — пуш выглядел так, будто оплату закрыли и вернули
           // человека назад.
-          tenant.archetype === "order_tracker" ||
+          (tenant.archetype === "order_tracker" && !bankSelectFirst) ||
           tenant.archetype === "forma_checkout"
         ? "ozon_rail"
         : "contractor";
@@ -779,7 +779,15 @@ export function ScreenHost({
         return (
           <Suspense fallback={null}>
             <FormaBanksScreen
-              onSelectOzon={() => setStage("ozon_rail")}
+              tenant={tenant}
+              onSelectOzon={() => {
+                if (tenant.archetype === "order_tracker") {
+                  setCtaState("sent");
+                  setStage("push");
+                } else {
+                  setStage("ozon_rail");
+                }
+              }}
               onBack={() => setStage("contractor")}
             />
           </Suspense>

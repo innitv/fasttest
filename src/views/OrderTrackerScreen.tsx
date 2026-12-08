@@ -2,7 +2,7 @@ import { Fragment, useEffect, useId, useRef, useState, type CSSProperties } from
 import { AnimatePresence, m } from "framer-motion";
 
 import { COPY, formatMoney, methodAccessibleName } from "@demo/content/copy";
-import { OZON_METHOD_ID } from "@demo/theme/tenant.schema";
+import { OZON_LABEL, OZON_METHOD_ID } from "@demo/theme/tenant.schema";
 import { useFormaStage } from "./FormaStageContext";
 import type { ScreenProps } from "./screen-props";
 import { SHEET_OVERLAY_SPEC, SHEET_SCRIM_SPEC } from "./stage-motion";
@@ -34,6 +34,7 @@ export function OrderTrackerScreen({
   tenant,
   selectedMethod,
   onSelectMethod,
+  ctaState,
   forcedState,
 }: ScreenProps) {
   const { content } = tenant;
@@ -713,6 +714,88 @@ export function OrderTrackerScreen({
                   {sheet.note}
                 </p>
               )}
+            </m.div>
+          </Fragment>
+        ) : null}
+      </AnimatePresence>
+
+      {/* ── Модалка «Подтвердите оплату в Ozon Банке» (Figma 192:12897 / 192:13014) ── */}
+      <AnimatePresence>
+        {ctaState === "sent" && !sheetOpen ? (
+          <Fragment key="tracker-ozon-confirm">
+            <m.div
+              className="absolute inset-0 z-30"
+              style={{ background: "rgba(0, 0, 0, 0.35)" }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={SHEET_SCRIM_SPEC}
+            />
+            <m.div
+              role="dialog"
+              aria-modal="true"
+              data-testid="ozon-confirm-modal"
+              className="absolute inset-x-0 z-40 m-auto flex flex-col"
+              style={{
+                top: 0,
+                bottom: 0,
+                height: "fit-content",
+                marginInline: "16px",
+                background: "var(--t-surface-card)",
+                borderRadius: "var(--t-radius-sheet)",
+                padding: "20px",
+                gap: "14px",
+              }}
+              initial={{ opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.96 }}
+              transition={SHEET_OVERLAY_SPEC}
+            >
+              <div className="flex items-start justify-between gap-2">
+                <h2
+                  style={{
+                    margin: 0,
+                    fontSize: "18px",
+                    lineHeight: "22px",
+                    fontWeight: "var(--t-title-weight)",
+                    color: "var(--t-text-primary)",
+                  }}
+                >
+                  Подтвердите оплату
+                  <br />в {OZON_LABEL}е
+                </h2>
+                <span
+                  aria-hidden="true"
+                  style={{
+                    fontSize: 16,
+                    lineHeight: 1,
+                    color: "var(--t-text-primary)",
+                    padding: 4,
+                  }}
+                >
+                  ✕
+                </span>
+              </div>
+              <div style={{ height: 1, background: "var(--t-surface-divider)" }} />
+              <p
+                style={{
+                  margin: 0,
+                  fontSize: "14px",
+                  lineHeight: 1.45,
+                  color: "var(--t-text-secondary)",
+                }}
+              >
+                Отправили счет на номер +7(999)123-70-55. Откройте приложение {OZON_LABEL}а и
+                подтвердите оплату. Счёт действует до конца дня.
+              </p>
+              <span
+                style={{
+                  fontSize: "13px",
+                  color: "var(--t-text-muted)",
+                }}
+              >
+                Ждём подтверждения оплаты
+              </span>
             </m.div>
           </Fragment>
         ) : null}

@@ -63,6 +63,7 @@ const LAUNCHER_PATH = "/__launcher";
 const CJM_PATH = "/cjm";
 const FORMA_BANKS_PATH = "/forma-banks";
 const NDFLKA_BANKS_PATH = "/ndflka-banks";
+const SMART_AUTOPAY_PATH = "/smart-autopay";
 const A3CjmApp = lazy(() =>
   import("@demo/views/A3CjmApp").then((m) => ({ default: m.A3CjmApp })),
 );
@@ -74,6 +75,11 @@ const FormaBanksCjmApp = lazy(() =>
 const NdflkaBanksCjmApp = lazy(() =>
   import("@demo/views/NdflkaBanksCjmApp").then((m) => ({
     default: m.NdflkaBanksCjmApp,
+  })),
+);
+const SmartAutopayCjmApp = lazy(() =>
+  import("@demo/views/SmartAutopayCjmApp").then((m) => ({
+    default: m.SmartAutopayCjmApp,
   })),
 );
 
@@ -169,6 +175,13 @@ export function App() {
       </Suspense>
     );
   }
+  if (route.kind === "smart_autopay") {
+    return (
+      <Suspense fallback={<div style={{ minHeight: "100vh" }} />}>
+        <SmartAutopayCjmApp />
+      </Suspense>
+    );
+  }
   if (route.kind === "stub") return <StubView />;
   if (route.kind === "error") {
     return (
@@ -228,6 +241,7 @@ type Route =
   | { kind: "cjm" }
   | { kind: "forma_banks" }
   | { kind: "ndflka_banks" }
+  | { kind: "smart_autopay" }
   | { kind: "stub" }
   | { kind: "error"; failure: LoadFailure }
   | {
@@ -260,6 +274,9 @@ async function resolveRoute(pathname: string, search: string): Promise<Route> {
   }
   if (path === NDFLKA_BANKS_PATH) {
     return { kind: "ndflka_banks" };
+  }
+  if (path === SMART_AUTOPAY_PATH) {
+    return { kind: "smart_autopay" };
   }
 
   // Прямая ссылка подрядчика: путь задаёт тему и архетип, query уточняет состояние.

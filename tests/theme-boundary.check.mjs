@@ -198,6 +198,9 @@ const OUR_SURFACES = new Set([
   "CjmPhoneShell.tsx",
   "CjmStagePresetsCard.tsx",
   "CjmShowcaseLayout.tsx",
+  "SmartAutopayCjmApp.tsx",
+  "SmartAutopayPhoneViews.tsx",
+  "smart-autopay-data.ts",
   // Экраны банка — наша сторона: собственный слой `--bank-*`, тему
   // подрядчика не читают. Донорский градиент задан стопами в файле.
   "BankSuccessScreen.tsx",
